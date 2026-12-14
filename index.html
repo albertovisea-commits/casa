@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>Casa e cucina</title>
+<title>Casa</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -388,6 +388,7 @@ div.w:active{transform:none}a.w:active{transform:scale(.96)}
 .rem2 .pull{width:30px;height:30px;border-radius:50%;border:0;background:light-dark(#f2f2f1,#2a2a2a);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;touch-action:manipulation;padding:0}
 .rem2 .pullb{display:block;width:100%;margin:10px 0 2px;border:0;border-radius:16px;background:var(--red);color:#fff;padding:12px 14px;font:inherit;font-size:15px;text-align:left;cursor:pointer;touch-action:manipulation;animation:glow 1.6s ease-in-out infinite}.rem2 .pullb small{display:block;opacity:.85;font-size:12px;margin-top:2px}
 .top .tr{display:flex;gap:10px}#rlb svg{transition:transform .2s}#rlb.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+#nav[hidden]{display:none!important}
 .mem{display:flex;flex-wrap:wrap;gap:6px}.sug h2 .k{color:var(--red)}
 .mem .chip{background:var(--soft)}
 .pn h2 .k{font-size:12px;margin-left:6px}
@@ -407,6 +408,7 @@ div.w:active{transform:none}a.w:active{transform:scale(.96)}
 <div id="toast"><span id="tmsg"></span><button id="tundo" type="button">Annulla</button></div>
 <script>
 {
+const APP=document.documentElement.dataset.app==="lavoro"?"lavoro":"casa",HOME=APP==="lavoro"?"lavoro":"casa";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const nid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
@@ -662,7 +664,7 @@ const DT=()=>fmtDay(today()).replace(/^./,c=>c.toUpperCase());
 st.calSel=today();st.calM=today().slice(0,7);
 function itemsOn(k){const t=today(),o=[];
  agFor(k).forEach(e=>o.push({t:e.t,txt:e.title,k:'Calendario'}));
- list('todos').filter(x=>!x.done&&x.due===k).forEach(x=>o.push({t:x.time||'',txt:x.text,k:x.area==='Lavoro'?'Lavoro':'Impegno'}));
+ list('todos').filter(x=>!x.done&&x.due===k&&x.area!=='Lavoro').forEach(x=>o.push({t:x.time||'',txt:x.text,k:x.area==='Lavoro'?'Lavoro':'Impegno'}));
  list('docs').filter(d=>d.exp===k).forEach(d=>o.push({t:'',txt:`Scade ${d.name}`,k:'Scadenza'}));
  list('chores').filter(c=>{const d=choreDue(c);return d===k||(k===t&&d<t)}).forEach(c=>o.push({t:'',txt:c.name,k:'Casa'}));
  return o.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'))}
@@ -696,7 +698,7 @@ function bento(){const t=today(),mk=t.slice(0,7);
  const spe=list('shop').filter(i=>!i.done).length,pag=list('bills').filter(b=>b.due&&diff(b.due,t)<=7).length;
  const totToday=imp+facDue;
  /* prossima cosa */
- const nx=[...list('todos').filter(x=>!x.done&&x.due).map(x=>({d:x.due,tm:x.time||'',v:x.text,s:x.area==='Lavoro'?'Lavoro':'Impegno'})),
+ const nx=[...list('todos').filter(x=>!x.done&&x.due&&x.area!=='Lavoro').map(x=>({d:x.due,tm:x.time||'',v:x.text,s:x.area==='Lavoro'?'Lavoro':'Impegno'})),
   ...list('docs').filter(d=>d.exp).map(d=>({d:d.exp,tm:'',v:'Scade '+d.name,s:d.who||'Documento'}))]
   .filter(x=>x.d>t||(x.d===t&&(!x.tm||untilTxt(x.d,x.tm)!=='Adesso'))).sort((a,b)=>(a.d+(a.tm||'99')).localeCompare(b.d+(b.tm||'99')))[0];
  /* conti del mese */
@@ -922,7 +924,7 @@ function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;
  $('#body').innerHTML=v.body();
  if(cur==='lavoro'){const f=document.querySelector('#head .fold');if(f)f.outerHTML=folders()}
  if(modal.refresh)modal.refresh()})}
-function route(){const h=location.hash.slice(1);cur=V[h]&&h!=='conti'?h:'casa';headFor=null;const top=cur==='ricettario'?'lavoro':SUBS.includes(cur)?'casa':cur;
+function route(){const h=location.hash.slice(1);cur=V[h]&&h!=='conti'?h:HOME;if(APP==='casa'&&(cur==='lavoro'||cur==='ricettario'))cur='casa';if(APP==='lavoro'&&cur!=='lavoro'&&cur!=='ricettario')cur='lavoro';headFor=null;const top=cur==='ricettario'?'lavoro':SUBS.includes(cur)?'casa':cur;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===top));const mn=document.querySelector('main');mn.classList.remove('enter');void mn.offsetWidth;mn.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>mn.classList.remove('enter'),900);render();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
@@ -1081,7 +1083,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
  case'doc-save':{const id=f.dataset.id||nid();const name=v('df-name');if(!name)return;put('docs',id,{name,who:v('df-who'),exp:v('df-exp'),note:v('df-note')});closeM();break}
  }});
 
-$('#hb').innerHTML=ico('home');$('#sb').innerHTML=ico('sliders');$('#rlb').innerHTML=ico('reload');$('#n1').innerHTML=ico('grid');$('#n2').innerHTML=ico('brief');
+$('#hb').innerHTML=ico(APP==='lavoro'?'brief':'home');$('#hb').href='#'+HOME;$('#hb').setAttribute('aria-label',APP==='lavoro'?'Lavoro':'Casa');document.getElementById('nav').hidden=true;$('#sb').innerHTML=ico('sliders');$('#rlb').innerHTML=ico('reload');$('#n1').innerHTML=ico('grid');$('#n2').innerHTML=ico('brief');
 
 /* ---------- date e orari in formato europeo ---------- */
 function fmtField(i){if(i.type==='date'){if(!i.value)return['gg/mm/aaaa',1];const[y,m,d]=i.value.split('-');return[`${d}/${m}/${y}`,0]}
@@ -1095,7 +1097,7 @@ new MutationObserver(()=>refreshDates()).observe(document.body,{childList:true,s
 route();
 
 /* ---------- funziona senza rete ---------- */
-if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register(APP==='lavoro'?'../sw.js':'sw.js',{scope:APP==='lavoro'?'../':'./'}).catch(()=>{});
 /* tasto ricarica: scarica l'ultima versione e riavvia, senza perdere i dati */
 async function appReload(){const btn=$('#rlb');btn?.classList.add('spin');
  try{const fresh=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!fresh.ok)throw 0;
@@ -1110,7 +1112,7 @@ if(sessionStorage.getItem('casa.reloaded')){sessionStorage.removeItem('casa.relo
 try{navigator.storage?.persist?.()}catch(e){}
 
 /* ---------- backup ---------- */
-const bkName=()=>`casa-backup-${today()}.json`;
+const bkName=()=>`${APP}-backup-${today()}.json`;
 function openBackup(){const n=COLS.reduce((a,c)=>a+list(c).length,0);
  openM(`<h2>Backup</h2><p class="sub">Tutti i dati restano solo su questo iPhone. Fai un backup ogni tanto e salvalo in File o iCloud Drive: se cambi telefono o cancelli l'app, lo reimporti e ritrovi tutto.</p>
  <div class="row" style="margin-top:14px"><button class="btn" data-a="bk-export" type="button">Salva backup (${n} elementi)</button><label class="btn g" style="display:inline-flex;align-items:center;margin:0;font-size:16px">Ripristina da file<input id="bk-file" type="file" accept=".json,application/json" hidden></label></div>
