@@ -637,6 +637,7 @@ const sendBtn=(c,id)=>`<button class="x" data-a="send-open" data-c="${c}" data-i
 const SUBS=['spesa','menu','ricette','dispensa','faccende','conti','scadenze','impegni'];
 const IC={
  phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+ cake:'<path d="M4 20h16v-7a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2z"/><path d="M4 15.5c1.3 1 2.7 1 4 0s2.7-1 4 0 2.7 1 4 0 2.7-1 4 0"/><path d="M12 11V8"/><path d="M12 5.5c.8-.7.8-1.6 0-2.5-.8.9-.8 1.8 0 2.5z"/>',
  reload:'<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>',
  home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
  grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
@@ -828,7 +829,7 @@ Object.assign(IC,{
  plate:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
  jar:'<path d="M8 3h8v3H8z"/><path d="M7 6h10v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M7 11h10"/>'
 });
-const WCATS=[['Fondi e brodi','pot'],['Carne','meat'],['Pesce','fish'],['Antipasti','plates'],['Primi','bowl'],['Secondi','plate'],['Fermentati','jar']];
+const WCATS=[['Fondi e brodi','pot'],['Carne','meat'],['Pesce','fish'],['Antipasti','plates'],['Primi','bowl'],['Secondi','plate'],['Fermentati','jar'],['Pasticceria','cake']];
 const YU=['porzioni','kg','litri','pezzi'];
 st.wcat='Tutte';st.wq='';
 const wrs=()=>list('wrecipes');
@@ -840,7 +841,7 @@ function wIng(line,f){const p=pIng(line);if(p.q==null)return{qt:'',n:p.n};let q=
  return{qt:fqk(q)+(u?' '+u:''),n:p.n}}
 const fqk=q=>{if(q>=100)return String(Math.round(q));if(q>=10)return String(Math.round(q*10)/10).replace('.',',');return String(Math.round(q*100)/100).replace('.',',')};
 const folders=()=>`<div class="bento fold">${[...WCATS,['Tutte','book']].map(([c,ic])=>{const n=c==='Tutte'?wrs().length:wrs().filter(r=>r.cat===c).length;
- return`<button class="w s wt fd" data-a="wcat" data-v="${esc(c)}" type="button"><span class="ri">${ico(ic)}</span>${n?`<span class="bd">${n}</span>`:''}<span class="wb"><b>${esc(c)}</b><small>${n?n+(n===1?' ricetta':' ricette'):'Vuota'}</small></span></button>`}).join('')}</div>`;
+ return`<button class="w ${c==='Tutte'?'l wk':'s wt'} fd" data-a="wcat" data-v="${esc(c)}" type="button"><span class="ri">${ico(ic)}</span>${n?`<span class="bd">${n}</span>`:''}<span class="wb"><b>${esc(c)}</b><small>${n?n+(n===1?' ricetta':' ricette'):'Vuota'}</small></span></button>`}).join('')}</div>`;
 V.ricettario={
  head:()=>`<div class="hd"><div><div class="sub" style="margin:0 0 4px">Ricettario di lavoro</div><h1>${esc(st.wcat==='Tutte'?'Tutte le ricette':st.wcat)}</h1></div><button class="btn rd" data-a="wr-new" type="button">Nuova ricetta</button></div>
  <form class="add" data-f="noop" role="search"><input id="wr-q" placeholder="Cerca per nome o ingrediente…" autocomplete="off" value="${esc(st.wq)}"></form>`,
@@ -918,6 +919,7 @@ let rq=0;
 function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;
  const v=V[cur];if(headFor!==cur){$('#head').innerHTML=(cur==='ricettario'?'<a class="back" href="#lavoro">‹&nbsp; Lavoro</a>':SUBS.includes(cur)?'<a class="back" href="#casa">‹&nbsp; Casa</a>':'')+v.head();headFor=cur}
  $('#body').innerHTML=v.body();
+ if(cur==='lavoro'){const f=document.querySelector('#head .fold');if(f)f.outerHTML=folders()}
  if(modal.refresh)modal.refresh()})}
 function route(){const h=location.hash.slice(1);cur=V[h]&&h!=='conti'?h:'casa';headFor=null;const top=cur==='ricettario'?'lavoro':SUBS.includes(cur)?'casa':cur;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===top));const mn=document.querySelector('main');mn.classList.remove('enter');void mn.offsetWidth;mn.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>mn.classList.remove('enter'),900);render();window.scrollTo(0,0)}
