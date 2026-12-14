@@ -319,7 +319,7 @@ nav#nav a.on{background:var(--red);color:#fff}
 .cc{width:50px;height:50px;border-radius:50%;border:2px solid currentColor;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
 .cc b{font-size:17px}.cc small{font-size:9px;font-weight:600}
 .st4,.st3{display:grid;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--ln)}
-.st4{grid-template-columns:repeat(4,minmax(0,1fr))}.st3{grid-template-columns:repeat(3,minmax(0,1fr));border-color:#2a2a2a}
+.st4{grid-template-columns:repeat(3,minmax(0,1fr))}.st3{grid-template-columns:repeat(3,minmax(0,1fr));border-color:#2a2a2a}
 .st4 a,.st3 span{display:flex;flex-direction:column;text-decoration:none;color:inherit}
 .st4 small,.st3 small{font-size:11px;color:var(--mut);font-weight:600}
 .st4 b,.st3 b{font-size:20px;letter-spacing:-.03em}
@@ -626,7 +626,6 @@ st.calSel=today();st.calM=today().slice(0,7);
 function itemsOn(k){const t=today(),o=[];
  agFor(k).forEach(e=>o.push({t:e.t,txt:e.title,k:'Calendario'}));
  list('todos').filter(x=>!x.done&&x.due===k).forEach(x=>o.push({t:x.time||'',txt:x.text,k:x.area==='Lavoro'?'Lavoro':'Impegno'}));
- list('bills').filter(b=>b.due===k).forEach(b=>o.push({t:'',txt:`Pagare ${b.name} · ${eur(b.amount)}`,k:'Pagamento'}));
  list('docs').filter(d=>d.exp===k).forEach(d=>o.push({t:'',txt:`Scade ${d.name}`,k:'Scadenza'}));
  list('chores').filter(c=>{const d=choreDue(c);return d===k||(k===t&&d<t)}).forEach(c=>o.push({t:'',txt:c.name,k:'Casa'}));
  return o.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'))}
@@ -658,10 +657,9 @@ function bento(){const t=today(),mk=t.slice(0,7);
  const imp=list('todos').filter(x=>!x.done&&x.area!=='Lavoro'&&x.due&&x.due<=t).length;
  const facDue=list('chores').filter(c=>choreDue(c)<=t).length,facDone=list('chores').filter(c=>c.last===t).length;
  const spe=list('shop').filter(i=>!i.done).length,pag=list('bills').filter(b=>b.due&&diff(b.due,t)<=7).length;
- const totToday=imp+facDue+pag;
+ const totToday=imp+facDue;
  /* prossima cosa */
  const nx=[...list('todos').filter(x=>!x.done&&x.due).map(x=>({d:x.due,tm:x.time||'',v:x.text,s:x.area==='Lavoro'?'Lavoro':'Impegno'})),
-  ...list('bills').filter(b=>b.due).map(b=>({d:b.due,tm:'',v:'Pagare '+b.name,s:eur(b.amount)})),
   ...list('docs').filter(d=>d.exp).map(d=>({d:d.exp,tm:'',v:'Scade '+d.name,s:d.who||'Documento'}))]
   .filter(x=>x.d>t||(x.d===t&&(!x.tm||untilTxt(x.d,x.tm)!=='Adesso'))).sort((a,b)=>(a.d+(a.tm||'99')).localeCompare(b.d+(b.tm||'99')))[0];
  /* conti del mese */
@@ -677,16 +675,13 @@ function bento(){const t=today(),mk=t.slice(0,7);
  W.push(`<a class="w s wt" href="#spesa"><span class="ri">${ico('cart')}</span>${arrow}<span class="wb"><b>Spesa</b><small>${spe?spe+' da prendere':'Lista vuota'}</small></span></a>`);
  W.push(`<a class="w s wk" href="#impegni"><small class="k">${nx?'In arrivo'+(nx.tm||diff(nx.d,t)>1?' · '+esc(untilTxt(nx.d,nx.tm)):''):'In arrivo'}</small><b class="xl">${nx?esc(nx.tm||(nx.d===t?'Oggi':nx.d===addD(t,1)?'Domani':short(nx.d))):'—'}</b><span class="wb"><b>${nx?esc(nx.v):'Niente in arrivo'}</b><small>${nx?esc(nx.s):'Tutto tranquillo'}</small></span></a>`);
  W.push(`<div class="w l wt"><div class="wr"><b class="lg">Oggi · Casa</b><span class="cc"><b>${totToday}</b><small>cose</small></span></div><div class="st4">
-  <a href="#impegni"><small>Impegni</small><b>${imp}</b></a><a href="#faccende"><small>Faccende</small><b>${facDue}</b></a><a href="#spesa"><small>Spesa</small><b>${spe}</b></a><a href="#conti"><small>Pagamenti</small><b class="${pag?'red':''}">${pag}</b></a></div></div>`);
+  <a href="#impegni"><small>Impegni</small><b>${imp}</b></a><a href="#faccende"><small>Faccende</small><b>${facDue}</b></a><a href="#spesa"><small>Spesa</small><b>${spe}</b></a></div></div>`);
  W.push(calBig());
  W.push(remBento());
  const fp=facDone+facDue?facDone/(facDone+facDue):1;
  W.push(`<a class="w s wk" href="#faccende"><small class="k">Faccende</small><b class="mdm">${facDue?facDue+' da fare':'Tutto fatto'}</b><small class="k">${facDone} fatte oggi</small><span class="rgp">${ring(fp,54,6,'var(--red)','#2c2c2c')}</span></a>`);
- W.push(`<a class="w s wt" href="#conti"><b class="xl"><span class="red">●</span> ${billsN?Math.round(paidIds.size/billsN*100):0}%</b><span class="bars">${[...Array(Math.max(billsN,1))].map((_,i)=>`<i class="${i<paidIds.size?'on':''}"></i>`).join('')}</span><small class="k c">${paidIds.size} di ${billsN} pagati nel mese</small></a>`);
- W.push(`<a class="w l wk" href="#conti"><div class="wr"><span class="vc"><small class="k">Conti</small><b class="lg">${monthName(mk)}</b></span><span class="rgp in">${ring(billsN?paidIds.size/billsN:0,52,5,'#fff','#333')}<b>${eur(mon).replace(',00','')}</b></span></div>
-  <div class="st3"><span><small>Pagati</small><b>${paidIds.size} di ${billsN}</b></span><span><small>Prossimo</small><b>${nb?esc(nb.name):'—'}</b></span><span><small>Scade</small><b class="red">${nb?esc(short(nb.due)):'—'}</b></span></div></a>`);
  W.push(`<a class="w s wk" href="#scadenze"><small class="k"><span class="red">●</span> ${nd&&ndn<=30?'Scadenza vicina':'Scadenze'}</small><span class="wb"><b>${nd?esc(nd.name):'Nessuna'}</b><small>${nd?(ndn<0?'Scaduto':ndn===0?'Scade oggi':`tra ${ndn} giorni`):'Aggiungi documenti'}</small></span><span class="pb"><i style="width:${nd?Math.max(6,Math.min(100,100-ndn/60*100)):0}%"></i></span></a>`);
- [['dispensa','box','Dispensa',(()=>{const pe=list('pantry').filter(x=>x.exp&&diff(x.exp,t)<=3).length;return pe?pe+' in scadenza':list('pantry').length+' cose'})()],['ricette','book','Ricette',list('recipes').length+' ricette'],['menu','cal','Menu','La settimana']]
+ [['dispensa','box','Dispensa',(()=>{const pe=list('pantry').filter(x=>x.exp&&diff(x.exp,t)<=3).length;return pe?pe+' in scadenza':list('pantry').length+' cose'})()],['ricette','book','Ricette',list('recipes').length+' ricette'],['menu','cal','Menu','La settimana'],['impegni','check','Impegni',list('todos').filter(x=>!x.done&&x.area!=='Lavoro').length+' aperti']]
   .forEach(([h,ic,n,s])=>W.push(`<a class="w s wt" href="#${h}"><span class="ri">${ico(ic)}</span>${arrow}<span class="wb"><b>${n}</b><small>${esc(s)}</small></span></a>`));
  return`<div class="bento">${W.join('')}</div>`}
 function calBig(){const t=today();const[y,m]=st.calM.split('-').map(Number);const first=new Date(y,m-1,1);const off=(first.getDay()+6)%7;const days=new Date(y,m,0).getDate();
@@ -699,7 +694,6 @@ function calBig(){const t=today();const[y,m]=st.calM.split('-').map(Number);cons
  <div class="cdl2"><small class="k">${st.calSel===t?'Oggi':esc(fmtDay(st.calSel))}</small>${it.length?it.slice(0,4).map(x=>`<div class="ev2"><b>${x.t?esc(x.t):'·'}</b><span>${esc(x.txt)}</span></div>`).join(''):'<div class="ev2"><span class="k">Niente in programma</span></div>'}</div></div>`}
 function remBento(){const t=today(),lim=addD(t,7);const r=[];
  list('todos').filter(x=>!x.done&&(!x.due||x.due<=lim)).forEach(x=>r.push({s:(x.due||'9999')+(x.time||''),h:`<div class="li">${ck(false,'todo-toggle',x.id)}<span class="t">${esc(x.text)}</span><span class="m">${x.due?esc(x.due===t&&x.time?x.time:when(x.due)[1]):''}${x.area==='Lavoro'?' · Lavoro':''}</span></div>`}));
- list('bills').filter(b=>b.due&&b.due<=lim).forEach(b=>r.push({s:b.due,h:`<div class="li">${ck(false,'bill-tick',b.id)}<span class="t">Pagare ${esc(b.name)}</span><span class="m${b.due<t?' red':''}">${esc(when(b.due)[1])}</span></div>`}));
  list('chores').filter(c=>choreDue(c)<=t).forEach(c=>r.push({s:choreDue(c),h:`<div class="li">${ck(false,'chore-done',c.id)}<span class="t">${esc(c.name)}</span>${choreDue(c)<t?'<span class="m red">In ritardo</span>':'<span class="m">Oggi</span>'}</div>`}));
  {const n=COLS.reduce((a,c)=>a+list(c).length,0),lb=lastBk();if(n&&Date.now()-lb>7*864e5)r.push({s:'0',h:`<div class="li"><button class="ck" data-a="bk-export" type="button" aria-label="Fai il backup"></button><span class="t">Fare il backup</span><span class="m red">${lb?'ultimo '+Math.floor((Date.now()-lb)/864e5)+' giorni fa':'mai fatto'}</span></div>`})}
  r.sort((a,b)=>a.s.localeCompare(b.s));
@@ -838,7 +832,7 @@ function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;
  const v=V[cur];if(headFor!==cur){$('#head').innerHTML=(cur==='ricettario'?'<a class="back" href="#lavoro">‹&nbsp; Lavoro</a>':SUBS.includes(cur)?'<a class="back" href="#casa">‹&nbsp; Casa</a>':'')+v.head();headFor=cur}
  $('#body').innerHTML=v.body();
  if(modal.refresh)modal.refresh()})}
-function route(){const h=location.hash.slice(1);cur=V[h]?h:'casa';headFor=null;const top=cur==='ricettario'?'lavoro':SUBS.includes(cur)?'casa':cur;
+function route(){const h=location.hash.slice(1);cur=V[h]&&h!=='conti'?h:'casa';headFor=null;const top=cur==='ricettario'?'lavoro':SUBS.includes(cur)?'casa':cur;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===top));const mn=document.querySelector('main');mn.classList.remove('enter');void mn.offsetWidth;mn.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>mn.classList.remove('enter'),900);render();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 
