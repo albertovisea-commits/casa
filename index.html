@@ -7,13 +7,13 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Casa">
-<meta name="theme-color" content="#f1f0ec" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#211f1d" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#ebebea" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#0b0b0b" media="(prefers-color-scheme: dark)">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
 <title>Casa e cucina</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Inter+Tight:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f0f0f);--pn:light-dark(#f7f7f5,#181818);--ink:light-dark(#1a1a1a,#ececec);--mut:light-dark(#76736f,#98948f);--ln:light-dark(#e7e5e1,#2a2a2a);--red:var(--ink);--redt:var(--ink);--acc:light-dark(#8c8882,#8c8882);--ok:var(--ink);--soft:light-dark(#f1f0ed,#222);--late:light-dark(#a23b2c,#de8a7c);--lateb:light-dark(#f7ece9,#2b1c19)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -263,6 +263,108 @@ label .dw{display:flex;width:100%}
 .rem .num{font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1}
 .more{display:inline-block;margin-top:8px;color:var(--mut);font-weight:600;text-decoration:none;min-height:32px}
 @media(prefers-reduced-motion:no-preference){.enter .wd{animation:pop .55s cubic-bezier(.2,.9,.25,1.15) both}.enter .wd+.wd{animation-delay:.08s}.cd{transition:background-color .2s,transform .15s}.cd:active{transform:scale(.88)}}
+
+/* ===== stile bento: bianco, nero e rosso ===== */
+:root{--bg:light-dark(#ebebea,#0b0b0b);--pn:light-dark(#ffffff,#1a1a1a);--pn2:light-dark(#ffffff,#222);--ink:light-dark(#0d0d0d,#f4f4f3);--mut:light-dark(#8a8a88,#8f8f8c);--ln:light-dark(#ececeb,#2a2a2a);--soft:light-dark(#f2f2f1,#262626);--red:#f2401f;--lime:#f2401f;--rbg:light-dark(#efefee,#2c2c2c);--blk:#0d0d0d;--late:#f2401f;--lateb:light-dark(#fde6e1,#3a1a13)}
+body{font-family:Inter,system-ui,sans-serif;background:var(--bg);background-image:none}
+h1,h2,h3,.brand,.big,.card b,.tile b,.w b{font-family:"Inter Tight",Inter,system-ui,sans-serif}
+.hd h1,.hero h1{font-weight:800;letter-spacing:-.04em}
+.pn,.wd,.card,.empty,.tile{border-radius:24px;box-shadow:none}
+.pn h2{font-weight:800}
+.btn{background:var(--ink);color:var(--bg);font-weight:700}
+.btn.g{background:var(--pn);box-shadow:none}
+form.add>.btn:last-child,form.qa .btn{background:var(--red);color:#fff}
+input,select,textarea,.dw{box-shadow:none;background:var(--pn)}
+.ck{border:2px solid light-dark(#cfcfcd,#4a4a48);background:none}
+.ck.on{background:var(--red);border-color:var(--red)}
+.ck.on::after{border-color:#fff}
+.tag{background:var(--soft);color:var(--ink);font-weight:700}
+.tag.now{background:var(--red);color:#fff}
+.tag.late{background:var(--red);color:#fff}
+.chip.on{background:var(--ink);color:var(--bg)}
+.aisle{font-weight:700;color:var(--mut)}
+.bar b{background:var(--red)}
+.big{font-weight:800}
+.cd.sel{background:var(--red);color:#fff}
+.rb{background:var(--pn);box-shadow:none}
+.back{background:var(--pn);box-shadow:none;font-weight:600}
+nav#nav{background:var(--blk);box-shadow:0 14px 40px rgb(0 0 0/.25);-webkit-backdrop-filter:none;backdrop-filter:none}
+nav#nav a{background:#1f1f1f;color:#fff}
+nav#nav a.on{background:var(--red);color:#fff}
+#toast{background:var(--blk);color:#fff}
+.md{background:var(--pn)}
+.red{color:var(--red)}
+.k{color:var(--mut);font-size:12px;font-weight:600}
+/* griglia */
+.bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px;grid-auto-flow:dense}
+@media(min-width:760px){.bento{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.w{position:relative;display:flex;flex-direction:column;border-radius:24px;padding:14px 15px;text-decoration:none;min-height:150px;overflow:hidden}
+.w.l,.w.l2{grid-column:span 2;min-height:0}
+.w.b{grid-column:span 2;grid-row:span 2}
+.wt{background:var(--pn);color:var(--ink)}
+.wk{background:light-dark(#0d0d0d,#151515);color:#fff;box-shadow:inset 0 0 0 1px light-dark(transparent,#2a2a2a)}
+.wk .k{color:#9a9a97}
+.w b{font-weight:800;letter-spacing:-.02em}
+.w .xl{font-size:30px;line-height:1;letter-spacing:-.04em}
+.w .mdm{font-size:19px;line-height:1.1;margin:4px 0 2px}
+.w .lg{font-size:21px;line-height:1.1}
+.wb{margin-top:auto;display:flex;flex-direction:column;gap:2px}
+.wb b{font-size:17px;line-height:1.15}
+.wb small{font-size:12px;color:var(--mut);font-weight:600}
+.wk .wb small{color:#9a9a97}
+.ri{width:40px;height:40px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center}
+.ri svg{width:20px;height:20px}
+.ar{position:absolute;top:12px;right:14px;font-size:15px;color:var(--mut)}
+.wr{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cc{width:50px;height:50px;border-radius:50%;border:2px solid currentColor;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.cc b{font-size:17px}.cc small{font-size:9px;font-weight:600}
+.st4,.st3{display:grid;gap:8px;margin-top:14px;padding-top:10px;border-top:1px solid var(--ln)}
+.st4{grid-template-columns:repeat(4,minmax(0,1fr))}.st3{grid-template-columns:repeat(3,minmax(0,1fr));border-color:#2a2a2a}
+.st4 a,.st3 span{display:flex;flex-direction:column;text-decoration:none;color:inherit}
+.st4 small,.st3 small{font-size:11px;color:var(--mut);font-weight:600}
+.st4 b,.st3 b{font-size:20px;letter-spacing:-.03em}
+.st3 b{font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vc{display:flex;flex-direction:column;gap:2px}
+.rgp{position:absolute;right:14px;bottom:14px}
+.rgp.in{position:relative;right:auto;bottom:auto;display:grid;place-items:center}
+.rgp.in svg{position:absolute}
+.rgp.in b{font-size:11px;position:relative;width:52px;height:52px;display:grid;place-items:center;text-align:center}
+.bars{display:flex;gap:4px;margin:12px 0 8px;flex-wrap:wrap}
+.bars i{flex:1 1 0;min-width:10px;max-width:26px;height:44px;border-radius:9px;background:var(--rbg)}
+.bars i.on{background:var(--red)}
+.k.c{margin-top:auto;text-align:center}
+.pb{margin-top:10px;height:22px;border-radius:999px;border:2px solid #fff;padding:2px;display:block}
+.pb i{display:block;height:100%;border-radius:999px;background:var(--red)}
+.bd{min-width:30px;height:30px;border-radius:999px;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:800;font-size:14px;padding:0 8px}
+.rem2 .li{padding:8px 0;border-top:1px solid var(--ln);gap:10px}
+.rem2 .li:first-of-type{margin-top:8px}
+.rem2 .t{font-weight:600}
+.rem2 .ck{width:26px;height:26px}
+/* calendario a cerchi */
+.cal2{padding:16px}
+.mp{display:flex;align-items:center;gap:2px;background:#232323;border-radius:999px;font-size:12px;font-weight:700;padding:2px}
+.mp button{border:0;background:none;color:#fff;width:30px;height:30px;border-radius:50%;font-size:15px;padding:0}
+.cg{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:14px;justify-items:center}
+.wd2{font-size:11px;font-weight:700;color:#6f6f6c}
+.cbx{width:100%;max-width:40px;aspect-ratio:1;border-radius:50%;border:0;background:#262626;color:#8a8a87;font:700 13px "Inter Tight",Inter,sans-serif;padding:0}
+.cbx.on{background:var(--red);color:#fff}
+.cbx.td{background:#fff;color:#0d0d0d}
+.cbx.sel{box-shadow:0 0 0 2px var(--blk),0 0 0 4px #fff}
+.cdl2{margin-top:14px;padding-top:10px;border-top:1px solid #262626}
+.ev2{display:flex;gap:10px;padding:4px 0;font-size:14px;font-weight:600}
+.ev2 b{min-width:42px;color:var(--red);font-size:13px}
+@media(prefers-reduced-motion:no-preference){
+ .enter .w{animation:pop .5s cubic-bezier(.2,.9,.25,1.15) both}
+ .enter .w:nth-child(2){animation-delay:.04s}.enter .w:nth-child(3){animation-delay:.08s}.enter .w:nth-child(4){animation-delay:.12s}.enter .w:nth-child(5){animation-delay:.16s}.enter .w:nth-child(6){animation-delay:.2s}.enter .w:nth-child(7){animation-delay:.24s}.enter .w:nth-child(8){animation-delay:.28s}.enter .w:nth-child(n+9){animation-delay:.32s}
+ .enter .cbx{animation:pop .4s cubic-bezier(.2,.9,.25,1.3) both}
+ .enter .rg circle+circle{animation:draw 1s .2s cubic-bezier(.2,.8,.2,1) both}
+ .enter .bars i.on{animation:grow .7s .2s cubic-bezier(.2,.8,.2,1) both;transform-origin:bottom}.enter .pb i{animation:growx .8s .2s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+ .w{transition:transform .18s cubic-bezier(.2,.8,.2,1)}.w:active{transform:scale(.96)}
+ .cbx{transition:transform .15s}.cbx:active{transform:scale(.85)}
+}
+@keyframes draw{from{stroke-dasharray:0 999}}
+@keyframes grow{from{transform:scaleY(.1)}}
+@keyframes growx{from{transform:scaleX(0)}}
 </style>
 </head>
 <body>
@@ -539,43 +641,63 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  if(b.dataset.a==='cal-day'){st.calSel=b.dataset.d;const k=b.dataset.d.slice(0,7);if(k!==st.calM)st.calM=k;render()}
  else if(b.dataset.a==='cal-m'){const[y,m]=st.calM.split('-').map(Number);const d=new Date(y,m-1+Number(b.dataset.v),1);st.calM=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render()}});
 
+/* ---------- Casa: griglia di widget ---------- */
+const ring=(p,sz=46,sw=5,col='var(--red)',bg='var(--rbg)')=>{const r=(sz-sw)/2,c=2*Math.PI*r;return`<svg class="rg" width="${sz}" height="${sz}" viewBox="0 0 ${sz} ${sz}" aria-hidden="true"><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${bg}" stroke-width="${sw}"/><circle cx="${sz/2}" cy="${sz/2}" r="${r}" fill="none" stroke="${col}" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${(c*Math.max(0,Math.min(1,p))).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 ${sz/2} ${sz/2})"/></svg>`};
+function untilTxt(d,tm){const t=today();if(d===t&&tm){const[h,m]=tm.split(':').map(Number);const now=new Date();const mins=h*60+m-(now.getHours()*60+now.getMinutes());if(mins<=0)return'Adesso';return mins<60?`tra ${mins} min`:`tra ${Math.round(mins/60)} h`}const n=diff(d,t);return n<=0?'Oggi':n===1?'Domani':`tra ${n} giorni`}
+function bento(){const t=today(),mk=t.slice(0,7);
+ const imp=list('todos').filter(x=>!x.done&&x.area!=='Lavoro'&&x.due&&x.due<=t).length;
+ const facDue=list('chores').filter(c=>choreDue(c)<=t).length,facDone=list('chores').filter(c=>c.last===t).length;
+ const spe=list('shop').filter(i=>!i.done).length,pag=list('bills').filter(b=>b.due&&diff(b.due,t)<=7).length;
+ const totToday=imp+facDue+pag;
+ /* prossima cosa */
+ const nx=[...list('todos').filter(x=>!x.done&&x.due).map(x=>({d:x.due,tm:x.time||'',v:x.text,s:x.area==='Lavoro'?'Lavoro':'Impegno'})),
+  ...list('bills').filter(b=>b.due).map(b=>({d:b.due,tm:'',v:'Pagare '+b.name,s:eur(b.amount)})),
+  ...list('docs').filter(d=>d.exp).map(d=>({d:d.exp,tm:'',v:'Scade '+d.name,s:d.who||'Documento'}))]
+  .filter(x=>x.d>t||(x.d===t&&(!x.tm||untilTxt(x.d,x.tm)!=='Adesso'))).sort((a,b)=>(a.d+(a.tm||'99')).localeCompare(b.d+(b.tm||'99')))[0];
+ /* conti del mese */
+ const paidIds=new Set(list('expenses').filter(x=>x.bill&&(x.date||'').startsWith(mk)).map(x=>x.bill));
+ const toPay=list('bills').filter(b=>b.due&&b.due.startsWith(mk)&&!paidIds.has(b.id)).length;
+ const billsN=paidIds.size+toPay,mon=list('expenses').filter(x=>(x.date||'').startsWith(mk)).reduce((a,x)=>a+(Number(x.amount)||0),0);
+ const nb=list('bills').filter(b=>b.due&&b.due>=t).sort((a,b)=>a.due.localeCompare(b.due))[0];
+ /* scadenze */
+ const nd=list('docs').filter(d=>d.exp).sort((a,b)=>a.exp.localeCompare(b.exp))[0];
+ const ndn=nd?diff(nd.exp,t):0;
+ const arrow='<span class="ar">↗</span>';
+ const W=[];
+ W.push(`<a class="w s wt" href="#spesa"><span class="ri">${ico('cart')}</span>${arrow}<span class="wb"><b>Spesa</b><small>${spe?spe+' da prendere':'Lista vuota'}</small></span></a>`);
+ W.push(`<a class="w s wk" href="#impegni"><small class="k">${nx?'In arrivo'+(nx.tm||diff(nx.d,t)>1?' · '+esc(untilTxt(nx.d,nx.tm)):''):'In arrivo'}</small><b class="xl">${nx?esc(nx.tm||(nx.d===t?'Oggi':nx.d===addD(t,1)?'Domani':short(nx.d))):'—'}</b><span class="wb"><b>${nx?esc(nx.v):'Niente in arrivo'}</b><small>${nx?esc(nx.s):'Tutto tranquillo'}</small></span></a>`);
+ W.push(`<div class="w l wt"><div class="wr"><b class="lg">Oggi · Casa</b><span class="cc"><b>${totToday}</b><small>cose</small></span></div><div class="st4">
+  <a href="#impegni"><small>Impegni</small><b>${imp}</b></a><a href="#faccende"><small>Faccende</small><b>${facDue}</b></a><a href="#spesa"><small>Spesa</small><b>${spe}</b></a><a href="#conti"><small>Pagamenti</small><b class="${pag?'red':''}">${pag}</b></a></div></div>`);
+ W.push(calBig());
+ W.push(remBento());
+ const fp=facDone+facDue?facDone/(facDone+facDue):1;
+ W.push(`<a class="w s wk" href="#faccende"><small class="k">Faccende</small><b class="mdm">${facDue?facDue+' da fare':'Tutto fatto'}</b><small class="k">${facDone} fatte oggi</small><span class="rgp">${ring(fp,54,6,'var(--red)','#2c2c2c')}</span></a>`);
+ W.push(`<a class="w s wt" href="#conti"><b class="xl"><span class="red">●</span> ${billsN?Math.round(paidIds.size/billsN*100):0}%</b><span class="bars">${[...Array(Math.max(billsN,1))].map((_,i)=>`<i class="${i<paidIds.size?'on':''}"></i>`).join('')}</span><small class="k c">${paidIds.size} di ${billsN} pagati nel mese</small></a>`);
+ W.push(`<a class="w l wk" href="#conti"><div class="wr"><span class="vc"><small class="k">Conti</small><b class="lg">${monthName(mk)}</b></span><span class="rgp in">${ring(billsN?paidIds.size/billsN:0,52,5,'#fff','#333')}<b>${eur(mon).replace(',00','')}</b></span></div>
+  <div class="st3"><span><small>Pagati</small><b>${paidIds.size} di ${billsN}</b></span><span><small>Prossimo</small><b>${nb?esc(nb.name):'—'}</b></span><span><small>Scade</small><b class="red">${nb?esc(short(nb.due)):'—'}</b></span></div></a>`);
+ W.push(`<a class="w s wk" href="#scadenze"><small class="k"><span class="red">●</span> ${nd&&ndn<=30?'Scadenza vicina':'Scadenze'}</small><span class="wb"><b>${nd?esc(nd.name):'Nessuna'}</b><small>${nd?(ndn<0?'Scaduto':ndn===0?'Scade oggi':`tra ${ndn} giorni`):'Aggiungi documenti'}</small></span><span class="pb"><i style="width:${nd?Math.max(6,Math.min(100,100-ndn/60*100)):0}%"></i></span></a>`);
+ [['dispensa','box','Dispensa',(()=>{const pe=list('pantry').filter(x=>x.exp&&diff(x.exp,t)<=3).length;return pe?pe+' in scadenza':list('pantry').length+' cose'})()],['ricette','book','Ricette',list('recipes').length+' ricette'],['menu','cal','Menu','La settimana']]
+  .forEach(([h,ic,n,s])=>W.push(`<a class="w s wt" href="#${h}"><span class="ri">${ico(ic)}</span>${arrow}<span class="wb"><b>${n}</b><small>${esc(s)}</small></span></a>`));
+ return`<div class="bento">${W.join('')}</div>`}
+function calBig(){const t=today();const[y,m]=st.calM.split('-').map(Number);const first=new Date(y,m-1,1);const off=(first.getDay()+6)%7;const days=new Date(y,m,0).getDate();
+ let c='';for(let i=0;i<off;i++)c+='<span></span>';
+ for(let d=1;d<=days;d++){const k=`${y}-${pad(m)}-${pad(d)}`;const busy=itemsOn(k).length>0;
+  c+=`<button class="cbx${busy?' on':''}${k===t?' td':''}${k===st.calSel?' sel':''}" data-a="cal-day" data-d="${k}" type="button" aria-label="${esc(fmtDay(k))}">${d}</button>`}
+ const it=itemsOn(st.calSel);
+ return`<div class="w b wk cal2"><div class="wr"><b class="lg">Calendario</b><span class="mp"><button data-a="cal-m" data-v="-1" type="button" aria-label="Mese precedente">‹</button>${MON[m-1].replace(/^./,x=>x.toUpperCase())} ${y}<button data-a="cal-m" data-v="1" type="button" aria-label="Mese successivo">›</button></span></div>
+ <div class="cg">${['L','M','M','G','V','S','D'].map(x=>`<span class="wd2">${x}</span>`).join('')}${c}</div>
+ <div class="cdl2"><small class="k">${st.calSel===t?'Oggi':esc(fmtDay(st.calSel))}</small>${it.length?it.slice(0,4).map(x=>`<div class="ev2"><b>${x.t?esc(x.t):'·'}</b><span>${esc(x.txt)}</span></div>`).join(''):'<div class="ev2"><span class="k">Niente in programma</span></div>'}</div></div>`}
+function remBento(){const t=today(),lim=addD(t,7);const r=[];
+ list('todos').filter(x=>!x.done&&(!x.due||x.due<=lim)).forEach(x=>r.push({s:(x.due||'9999')+(x.time||''),h:`<div class="li">${ck(false,'todo-toggle',x.id)}<span class="t">${esc(x.text)}</span><span class="m">${x.due?esc(x.due===t&&x.time?x.time:when(x.due)[1]):''}${x.area==='Lavoro'?' · Lavoro':''}</span></div>`}));
+ list('bills').filter(b=>b.due&&b.due<=lim).forEach(b=>r.push({s:b.due,h:`<div class="li">${ck(false,'bill-tick',b.id)}<span class="t">Pagare ${esc(b.name)}</span><span class="m${b.due<t?' red':''}">${esc(when(b.due)[1])}</span></div>`}));
+ list('chores').filter(c=>choreDue(c)<=t).forEach(c=>r.push({s:choreDue(c),h:`<div class="li">${ck(false,'chore-done',c.id)}<span class="t">${esc(c.name)}</span>${choreDue(c)<t?'<span class="m red">In ritardo</span>':'<span class="m">Oggi</span>'}</div>`}));
+ r.sort((a,b)=>a.s.localeCompare(b.s));
+ return`<div class="w l2 wt rem2"><div class="wr"><b class="lg">Promemoria</b><span class="bd">${r.length}</span></div>${r.length?r.slice(0,5).map(x=>x.h).join(''):'<div class="k" style="padding:8px 0">Niente da fare.</div>'}${r.length>5?`<a class="k" href="#impegni" style="display:block;padding-top:6px">Altri ${r.length-5} ›</a>`:''}</div>`}
+
 V.casa={
  head:()=>`<div class="hd" style="margin-bottom:6px"><div><div class="sub" style="margin:0 0 4px">${esc(DT())}</div><h1>${hello()}</h1></div></div>
  <form class="qa" data-f="quick"><select id="q-type" aria-label="Tipo"><option value="todo">Impegno</option><option value="shop">Spesa</option></select><input id="q-text" placeholder="Aggiungi al volo…" autocomplete="off"><button class="btn" aria-label="Aggiungi">+</button></form>`,
- body(){const t=today();const rows=[];
-  agFor(t).forEach(e=>rows.push(agRow(e)));
-  list('todos').filter(x=>!x.done&&x.area!=='Lavoro'&&x.due&&x.due<=t).sort((a,b)=>(a.due+(a.time||'')).localeCompare(b.due+(b.time||''))).forEach(x=>{const[w,l]=when(x.due);
-   rows.push(`<div class="li">${ck(false,'todo-toggle',x.id)}<span class="t">${esc(x.text)}</span><span class="tag ${w}">${x.time&&x.due===t?esc(x.time):l}</span></div>`)});
-  list('chores').filter(c=>choreDue(c)<=t).forEach(c=>{const late=choreDue(c)<t;
-   rows.push(`<div class="li">${ck(false,'chore-done',c.id)}<span class="t">${esc(c.name)}</span>${late?'<span class="tag late">In ritardo</span>':''}</div>`)});
-  list('bills').filter(b=>b.due&&diff(b.due,t)<=3).forEach(b=>{const[w,l]=when(b.due);
-   rows.push(`<div class="li">${ck(false,'bill-tick',b.id)}<span class="t">Pagare ${esc(b.name)} <span class="m">· ${eur(b.amount)}</span></span><span class="tag ${w}">${l}</span></div>`)});
-  list('docs').filter(d=>d.exp&&diff(d.exp,t)<=14).forEach(d=>{const[w,l]=docTag(d.exp);
-   rows.push(`<div class="li"><span class="t">${esc(d.name)}${d.who?` <span class="m">· ${esc(d.who)}</span>`:''}</span><span class="tag ${w}">${l}</span></div>`)});
-  list('pantry').filter(x=>x.exp&&diff(x.exp,t)<=2).forEach(x=>{const[w,l]=expTag(x.exp);
-   rows.push(`<div class="li"><span class="t">${esc(x.name)}</span><span class="tag ${w}">${l}</span><button class="btn g s" data-a="pan-used" data-id="${esc(x.id)}" type="button">Finito</button></div>`)});
-  /* prossima cosa in arrivo */
-  const nx=[...list('bills').filter(b=>b.due).map(b=>({d:b.due,ic:'wallet',k:'Prossimo pagamento',v:`${b.name} · ${eur(b.amount)}`,h:'conti'})),
-   ...list('todos').filter(x=>!x.done&&x.due&&x.area!=='Lavoro').map(x=>({d:x.due+(x.time||''),ic:'check',k:'Prossimo impegno',v:x.text,h:'impegni'})),
-   ...list('docs').filter(d=>d.exp&&diff(d.exp,t)>=0).map(d=>({d:d.exp,ic:'doc',k:'Prossima scadenza',v:d.name,h:'scadenze'}))].filter(x=>x.d.slice(0,10)>=t).sort((a,b)=>a.d.localeCompare(b.d))[0];
-  const pill=nx?`<a class="pill" href="#${nx.h}"><span class="ic">${ico(nx.ic)}</span><span><small>${esc(nx.k)} · ${esc(when(nx.d.slice(0,10))[1])}</small><b>${esc(nx.v)}</b></span><span class="go">›</span></a>`
-   :`<a class="pill" href="#impegni"><span class="ic">${ico('check')}</span><span><small>Tutto tranquillo</small><b>Nessuna scadenza in arrivo</b></span><span class="go">›</span></a>`;
-  const sh=list('shop').filter(i=>!i.done).length,open=list('todos').filter(x=>!x.done&&x.area!=='Lavoro').length;
-  const due=list('chores').filter(c=>choreDue(c)<=t).length,mon=list('expenses').filter(x=>(x.date||'').startsWith(t.slice(0,7))).reduce((a,x)=>a+(Number(x.amount)||0),0);
-  const bd=list('bills').filter(b=>b.due&&diff(b.due,t)<=7).length;
-  const nd=list('docs').filter(d=>d.exp&&diff(d.exp,t)<=30).length,pe=list('pantry').filter(x=>x.exp&&diff(x.exp,t)<=3).length;
-  const tiles=[
-   ['conti','wallet','Conti',bd?`${bd} da pagare`:eur(mon)+' nel mese',bd],
-   ['spesa','cart','Spesa',sh?'da prendere':'Lista vuota',sh],
-   ['faccende','spark','Faccende',due?'da fare oggi':'Tutto in ordine',due],
-   ['impegni','check','Impegni',open?'aperti':'Niente da fare',open],
-   ['scadenze','doc','Scadenze',nd?'entro 30 giorni':'Nessuna vicina',nd],
-   ['dispensa','box','Dispensa',pe?'in scadenza':`${list('pantry').length} cose`,pe],
-   ['menu','cal','Menu','La settimana',0],
-   ['ricette','book','Ricette',`${list('recipes').length} ricette`,0]];
-  const hi=tiles.findIndex(x=>x[4]>0);
-  return`<div class="wgs">${calWidget()}${remWidget()}</div>
-  <div class="tiles">${tiles.map(([h,ic,n,s,c],i)=>`<a class="tile${i===hi?' hi':''}" href="#${h}"><span class="ic">${ico(ic)}</span>${c?`<span class="cnt on">${c}</span>`:''}<b>${n}</b><span>${esc(s)}</span></a>`).join('')}</div>`}
+ body:()=>bento()
 };
 
 /* ---------- impegni (Casa) e Lavoro ---------- */
