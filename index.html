@@ -375,7 +375,7 @@ nav#nav a.on{background:var(--red);color:#fff}
 .yu{font-weight:700}
 .srv p{margin:6px 0}
 .ing li b{color:var(--red)}
-.mem{display:flex;flex-wrap:wrap;gap:6px}
+.mem{display:flex;flex-wrap:wrap;gap:6px}.sug h2 .k{color:var(--red)}
 .mem .chip{background:var(--soft)}
 .pn h2 .k{font-size:12px;margin-left:6px}
 .btn.s.rd{padding:6px 16px}
@@ -446,7 +446,11 @@ const aisleOf=n=>{n=n.toLowerCase();for(const[a,ks]of AISLES)if(ks.some(k=>n.inc
 const AORDER=['Frutta e verdura','Pane e forno','Carne e pesce','Latticini e uova','Dispensa','Surgelati','Bevande','Casa e igiene','Altro'];
 
 const memId=n=>'m_'+n.toLowerCase().trim().replace(/\s+/g,' ').split('').reduce((h,c)=>(h*33^c.charCodeAt(0))>>>0,5381).toString(36);
-function remember(name,qt){const id=memId(name),o=S.shopmem[id];put('shopmem',id,{name:o?.name||name,qt:qt||o?.qt||'',aisle:aisleOf(name),n:(o?.n||0)+1,last:Date.now()})}
+const DAY=864e5;
+function remember(name,qt){const id=memId(name),o=S.shopmem[id],now=Date.now();let h=(o?.h||(o?.last?[o.last]:[])).slice();if(!h.length||now-h[h.length-1]>DAY/2)h.push(now);else if(o)return put('shopmem',id,{...o,qt:qt||o.qt||''});h=h.slice(-8);put('shopmem',id,{name:o?.name||name,qt:qt||o?.qt||'',aisle:aisleOf(name),n:(o?.n||0)+1,last:now,h})}
+function every(m){const h=m.h||[];if(h.length<2)return 0;return (h[h.length-1]-h[0])/(h.length-1)}
+function suggested(excl){const now=Date.now();return list('shopmem').filter(m=>!excl.has(m.name.toLowerCase())).map(m=>{const e=every(m);return{m,e,r:e?(now-m.last)/e:0}}).filter(x=>x.e>=DAY&&x.r>=.85).sort((a,b)=>b.r-a.r).slice(0,10)}
+const ogni=e=>{const d=Math.round(e/DAY);return d<=1?'ogni giorno':d<7?`ogni ${d} giorni`:d<11?'ogni settimana':d<25?`ogni ${Math.round(d/7)} settimane`:'ogni mese circa'};
 function addShop(name,qt,src){
  name=name.trim();if(!name)return;remember(name,qt);
  const ex=list('shop').find(i=>!i.done&&i.name.toLowerCase()===name.toLowerCase());
@@ -507,12 +511,15 @@ V.spesa={
   ${done.length?`<details><summary>Già nel carrello (${done.length})</summary>${done.map(row).join('')}</details>`:''}</section>`
    :empty('Lista vuota','Scrivi cosa ti serve, tocca i prodotti che compri di solito qui sotto, oppure usa una lista salvata.','');
   const inL=new Set(open.map(i=>i.name.toLowerCase()));
+  const sug=suggested(inL),sugS=new Set(sug.map(x=>x.m.id));
   const mem=list('shopmem').filter(m=>!inL.has(m.name.toLowerCase())).sort((a,b)=>b.n-a.n||b.last-a.last);
+  const memTop=mem.filter(m=>!sugS.has(m.id));
+  const sugH=sug.length?`<section class="pn sug" style="margin-top:12px"><h2>Consigliati <span class="k">di solito li ricompri ora</span></h2>${sug.map(({m,e})=>{const d=Math.floor((Date.now()-m.last)/DAY);return`<div class="li"><span class="t">${esc(m.name)}${m.qt?` <span class="m">· ${esc(m.qt)}</span>`:''}<br><span class="m">${ogni(e)} · ultima volta ${d===0?'oggi':d===1?'ieri':d+' giorni fa'}</span></span><button class="btn s rd" data-a="mem-add" data-id="${esc(m.id)}" type="button">+</button></div>`}).join('')}${sug.length>1?`<button class="btn g s" data-a="sug-all" type="button" style="margin-top:10px">Aggiungi tutti (${sug.length})</button>`:''}</section>`:'';
   const lists=list('shoplists').sort((a,b)=>(b.used||b.at||0)-(a.used||a.at||0));
-  const memH=mem.length?`<section class="pn" style="margin-top:12px"><h2>I soliti <span class="k">tocca per aggiungere</span></h2><div class="mem">${mem.slice(0,18).map(m=>`<button class="chip" data-a="mem-add" data-id="${esc(m.id)}" type="button">+ ${esc(m.name)}</button>`).join('')}</div>
+  const memH=mem.length?`<section class="pn" style="margin-top:12px"><h2>I soliti <span class="k">tocca per aggiungere</span></h2><div class="mem">${memTop.slice(0,18).map(m=>`<button class="chip" data-a="mem-add" data-id="${esc(m.id)}" type="button">+ ${esc(m.name)}</button>`).join('')}</div>
   ${mem.length>18||mem.length>6?`<details><summary>Tutti i prodotti in memoria (${mem.length})</summary>${mem.map(m=>`<div class="li"><span class="t">${esc(m.name)}${m.qt?` <span class="m">· ${esc(m.qt)}</span>`:''}<br><span class="m">${esc(m.aisle||'Altro')} · ${m.n} ${m.n===1?'volta':'volte'}</span></span><button class="btn g s" data-a="mem-add" data-id="${esc(m.id)}" type="button">Aggiungi</button>${xb('mem-del',m.id,'Dimentica')}</div>`).join('')}</details>`:''}</section>`:'';
   const listH=`<section class="pn" style="margin-top:12px"><h2>Le mie liste</h2>${lists.length?lists.map(l=>`<div class="li"><span class="t"><b>${esc(l.name)}</b><br><span class="m">${l.items.length} prodotti</span></span><button class="btn s rd" data-a="list-use" data-id="${esc(l.id)}" type="button">Usa</button><button class="x" data-a="list-show" data-id="${esc(l.id)}" type="button" aria-label="Vedi">›</button></div>`).join(''):'<div class="sub">Salva la lista di oggi con "Salva lista": la ritrovi qui e la ricarichi con un tocco, per esempio "Spesa settimanale" o "Cena con amici".</div>'}</section>`;
-  return main+memH+listH}
+  return main+sugH+memH+listH}
 };
 
 V.faccende={
@@ -845,7 +852,8 @@ if(!Object.keys(S.shopmem||{}).length&&list('shop').length){for(const i of list(
 function useItems(items){const inL=new Set(list('shop').filter(i=>!i.done).map(i=>i.name.toLowerCase()));let n=0;
  for(const it of items){if(inL.has(it.name.toLowerCase()))continue;addShop(it.name,it.qt||'');n++}return n}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
- if(a==='mem-add'){const m=S.shopmem[id];if(m){addShop(m.name,m.qt||'');toast(`${m.name} in lista`)}}
+ if(a==='sug-all'){const inL=new Set(list('shop').filter(i=>!i.done).map(i=>i.name.toLowerCase()));const sg=suggested(inL);for(const{m}of sg)addShop(m.name,m.qt||'');toast(`${sg.length} consigliati in lista`)}
+ else if(a==='mem-add'){const m=S.shopmem[id];if(m){addShop(m.name,m.qt||'');toast(`${m.name} in lista`)}}
  else if(a==='mem-del'){const m=S.shopmem[id];if(m){del('shopmem',id,false);toast(`${m.name} dimenticato`,()=>put('shopmem',id,m))}}
  else if(a==='list-save'){const open=list('shop').filter(i=>!i.done);if(!open.length){toast('La lista è vuota');return}
   openM(`<h2>Salva lista</h2><p class="sub" style="margin-top:6px">${open.length} prodotti. Dagli un nome per ritrovarla.</p><form data-f="list-save" class="add" style="margin-top:14px"><input id="ls-name" placeholder="es. Spesa settimanale" autocomplete="off"><button class="btn">Salva</button></form>
