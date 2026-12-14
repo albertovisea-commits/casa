@@ -691,6 +691,7 @@ function remBento(){const t=today(),lim=addD(t,7);const r=[];
  list('todos').filter(x=>!x.done&&(!x.due||x.due<=lim)).forEach(x=>r.push({s:(x.due||'9999')+(x.time||''),h:`<div class="li">${ck(false,'todo-toggle',x.id)}<span class="t">${esc(x.text)}</span><span class="m">${x.due?esc(x.due===t&&x.time?x.time:when(x.due)[1]):''}${x.area==='Lavoro'?' · Lavoro':''}</span></div>`}));
  list('bills').filter(b=>b.due&&b.due<=lim).forEach(b=>r.push({s:b.due,h:`<div class="li">${ck(false,'bill-tick',b.id)}<span class="t">Pagare ${esc(b.name)}</span><span class="m${b.due<t?' red':''}">${esc(when(b.due)[1])}</span></div>`}));
  list('chores').filter(c=>choreDue(c)<=t).forEach(c=>r.push({s:choreDue(c),h:`<div class="li">${ck(false,'chore-done',c.id)}<span class="t">${esc(c.name)}</span>${choreDue(c)<t?'<span class="m red">In ritardo</span>':'<span class="m">Oggi</span>'}</div>`}));
+ {const n=COLS.reduce((a,c)=>a+list(c).length,0),lb=lastBk();if(n&&Date.now()-lb>7*864e5)r.push({s:'0',h:`<div class="li"><button class="ck" data-a="bk-export" type="button" aria-label="Fai il backup"></button><span class="t">Fare il backup</span><span class="m red">${lb?'ultimo '+Math.floor((Date.now()-lb)/864e5)+' giorni fa':'mai fatto'}</span></div>`})}
  r.sort((a,b)=>a.s.localeCompare(b.s));
  return`<div class="w l2 wt rem2"><div class="wr"><b class="lg">Promemoria</b><span class="bd">${r.length}</span></div>${r.length?r.slice(0,5).map(x=>x.h).join(''):'<div class="k" style="padding:8px 0">Niente da fare.</div>'}${r.length>5?`<a class="k" href="#impegni" style="display:block;padding-top:6px">Altri ${r.length-5} ›</a>`:''}</div>`}
 
@@ -727,7 +728,7 @@ V.lavoro={
 /* ---------- impostazioni ---------- */
 function openSettings(){const n=COLS.reduce((a,c)=>a+list(c).length,0);
  openM(`<h2>Impostazioni</h2>
- <h3>Backup</h3><p class="sub">I dati restano solo su questo iPhone. Salva un backup ogni tanto in File o iCloud Drive.</p>
+ <h3>Backup</h3><p class="sub">I dati restano solo su questo iPhone. Salva un backup ogni tanto in File o iCloud Drive. ${lastBk()?'Ultimo backup: '+new Date(lastBk()).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})+'.':'Non hai ancora fatto un backup.'} Ogni 7 giorni te lo ricordo nei Promemoria.</p>
  <div class="row" style="margin-top:10px"><button class="btn" data-a="bk-export" type="button">Salva backup (${n} elementi)</button><label class="btn g" style="display:inline-flex;align-items:center;margin:0;font-size:16px">Ripristina da file<input id="bk-file" type="file" accept=".json,application/json" hidden></label></div>
  <h3>Promemoria e Calendario</h3><p class="sub">L'app parla con l'iPhone attraverso due Comandi, creati nell'app Shortcuts con questi nomi esatti:</p>
  <ul class="ing" style="columns:1"><li><b>${SC.rem}</b>: crea un promemoria</li><li><b>${SC.cal}</b>: crea un evento nel calendario</li></ul>
@@ -928,10 +929,12 @@ function openBackup(){const n=COLS.reduce((a,c)=>a+list(c).length,0);
  $('#bk-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const data=d.data||d;let k=0;
   for(const c of COLS)if(data[c]&&typeof data[c]==='object'){S[c]=data[c];saveLocal(c);k++}
   if(!k)throw 0;closeM();render();toast('Backup ripristinato')}catch(err){toast('File non valido')}})}
+const lastBk=()=>{try{return Number(localStorage.getItem('casa.lastBackup'))||0}catch(e){return 0}};
+const markBk=()=>{try{localStorage.setItem('casa.lastBackup',String(Date.now()))}catch(e){}};
 async function exportBackup(){const blob=new Blob([JSON.stringify({app:'casa',v:1,at:new Date().toString(),data:S})],{type:'application/json'});
  const file=new File([blob],bkName(),{type:'application/json'});
- try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Backup Casa'});return}}catch(e){if(e.name==='AbortError')return}
- const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=bkName();document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
+ try{if(navigator.canShare?.({files:[file]})){await navigator.share({files:[file],title:'Backup Casa'});markBk();render();toast('Backup salvato');return}}catch(e){if(e.name==='AbortError')return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=bkName();document.body.appendChild(a);a.click();markBk();render();toast('Backup salvato');setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 
 /* ---------- importazione estratto conto Revolut (CSV) ---------- */
 function csvRows(t){t=t.replace(/^﻿/,'');const first=t.split('\n')[0];const d=(first.match(/;/g)||[]).length>(first.match(/,/g)||[]).length?';':',';
