@@ -151,7 +151,8 @@ main{padding:14px max(4vw,16px) calc(120px + env(safe-area-inset-bottom,0px))}
 .btn{border-radius:999px;padding:10px 20px;font-weight:600;background:var(--ink);color:var(--bg)}
 .btn.g{background:var(--pn2);color:var(--ink);border:0;box-shadow:inset 0 0 0 1px var(--ln)}
 input,select,textarea{border:0;background:var(--pn2);border-radius:18px;box-shadow:inset 0 0 0 1px var(--ln);padding:12px 16px}
-form.add .btn{min-width:110px}
+form.add>.btn:last-child{font-size:0;width:52px;height:52px;min-width:0;padding:0;flex:none;display:grid;place-items:center}
+form.add>.btn:last-child::before{content:"+";font-size:26px;font-weight:400;line-height:1}
 .chip{border:0;background:var(--pn);border-radius:999px;padding:9px 16px}
 .chip.on{background:var(--ink);color:var(--bg)}
 .ck{border-radius:50%;width:30px;height:30px;border:1.6px solid light-dark(#bdb9b2,#5c5852);background:var(--pn2)}
