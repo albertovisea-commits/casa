@@ -111,6 +111,11 @@ ol.st li{padding:6px 0}
 #toast.on{display:flex}
 #toast button{background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;min-height:36px}
 
+.back{display:inline-flex;align-items:center;min-height:44px;color:var(--mut);text-decoration:none;font-weight:600;margin:-8px 0 4px}
+.tiles{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,150px),1fr));margin-top:16px}
+.tile{display:flex;flex-direction:column;gap:4px;padding:16px;border:1px solid var(--ln);border-radius:14px;text-decoration:none;color:var(--ink);min-height:84px}
+.tile:active{background:var(--soft)}
+.tile b{font-size:17px}.tile span{color:var(--mut);font-size:14px}
 .big{font:700 clamp(34px,5vw,46px)/1 Figtree,sans-serif;color:var(--ink);letter-spacing:-.02em}
 .bar{display:grid;grid-template-columns:7em minmax(0,1fr) auto;gap:10px;align-items:center;padding:5px 0;font-size:14px}
 .bar i{height:12px;background:var(--bg);border-radius:6px;overflow:hidden;display:block}
@@ -119,8 +124,7 @@ details summary{cursor:pointer;color:var(--mut);font-weight:600;padding:10px 0;m
 @media(max-width:700px){
  header{padding-bottom:12px}
  nav{position:fixed;left:0;right:0;bottom:0;margin:0;background:var(--pn);border-top:1px solid var(--ln);justify-content:space-around;padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));gap:0}
- nav{justify-content:flex-start}
- nav a{color:var(--mut);padding:10px 12px;border-radius:10px;font-size:14px;flex:none;text-align:center}
+ nav a{color:var(--mut);padding:12px;border-radius:10px;font-size:16px;flex:1 1 0;text-align:center}
  nav a.on{background:var(--soft);color:var(--red)}
  .day{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .day .dl{grid-column:1/-1;padding:8px 2px 0}
@@ -132,17 +136,10 @@ details summary{cursor:pointer;color:var(--mut);font-weight:600;padding:10px 0;m
 </head>
 <body>
 <header>
- <div class="top"><div class="brand">Casa e cucina</div><button class="tb" data-a="backup" type="button">Backup</button></div>
+ <div class="top"><div class="brand">Casa e lavoro</div><button class="tb" data-a="settings" type="button">Impostazioni</button></div>
  <nav id="nav">
-  <a href="#oggi" data-v="oggi">Oggi</a>
-  <a href="#ricette" data-v="ricette">Ricette</a>
-  <a href="#menu" data-v="menu">Menu</a>
-  <a href="#spesa" data-v="spesa">Spesa</a>
-  <a href="#dispensa" data-v="dispensa">Dispensa</a>
-  <a href="#faccende" data-v="faccende">Casa</a>
-  <a href="#conti" data-v="conti">Conti</a>
-  <a href="#scadenze" data-v="scadenze">Scadenze</a>
-  <a href="#impegni" data-v="impegni">Impegni</a>
+  <a href="#casa" data-v="casa">Casa</a>
+  <a href="#lavoro" data-v="lavoro">Lavoro</a>
  </nav>
 </header>
 <main><div id="head"></div><div id="body"></div></main>
@@ -214,7 +211,7 @@ function addRecipeToShop(r,serv){const f=serv/(r.serv||1);
  for(const l of r.ing||[]){const p=pIng(l);if(/q\.?\s?b\.?$/i.test(p.n)&&p.q==null){continue}const x=fIng(p,f);addShop(x.n.replace(/\s*q\.?\s?b\.?$/i,''),x.qt,r.name)}}
 
 /* ---------- stato vista ---------- */
-let cur='oggi',headFor=null;
+let cur='casa',headFor=null;
 const st={rq:'',rcat:'Tutte',tarea:'Tutti',week:null,qtype:'todo'};
 const monday=k=>{const d=parseK(k);const w=(d.getDay()+6)%7;return addD(k,-w)};
 st.week=monday(today());
@@ -230,31 +227,6 @@ const mealTxt=m=>m?(m.rid&&recName(m.rid))||m.text||'':'';
 
 /* ---------- viste ---------- */
 const V={};
-V.oggi={
- head:()=>`<div class="hd"><div><h1>${esc(fmtDay(today()).replace(/^./,c=>c.toUpperCase()))}</h1><div class="sub">Tutto quello che serve oggi, in un colpo d'occhio.</div></div></div>
- <form class="add" data-f="quick"><select id="q-type" aria-label="Tipo"><option value="todo">Impegno</option><option value="shop">Spesa</option></select><input id="q-text" placeholder="Aggiungi al volo… es. chiamare idraulico, 2 kg patate" autocomplete="off"><button class="btn">Aggiungi</button></form>`,
- body(){const t=today();
-  const m=S.menu[t]||{};
-  const meals=['lunch','dinner'].map(k=>{const tx=mealTxt(m[k]);return`<div class="li"><span class="tag">${k==='lunch'?'Pranzo':'Cena'}</span><span class="t">${tx?`<button class="x" style="width:auto;height:auto;padding:4px 0;font-size:16px;color:var(--ink);text-align:left" data-a="${m[k]?.rid&&S.recipes[m[k].rid]?'rec-open':'menu-cell'}" data-id="${esc(m[k]?.rid||'')}" data-day="${t}" data-meal="${k}" type="button">${esc(tx)}</button>`:`<button class="btn g s" data-a="menu-cell" data-day="${t}" data-meal="${k}" type="button">Scegli</button>`}</span></div>`}).join('');
-  const td=list('todos').filter(x=>!x.done&&x.due&&x.due<=t).sort((a,b)=>a.due.localeCompare(b.due));
-  const tdn=list('todos').filter(x=>!x.done&&!x.due).slice(0,4);
-  const ch=list('chores').filter(c=>choreDue(c)<=t).sort((a,b)=>choreDue(a).localeCompare(choreDue(b)));
-  const sh=list('shop').filter(i=>!i.done);
-  const pn=list('pantry').filter(x=>x.exp&&diff(x.exp,t)<=3).sort((a,b)=>a.exp.localeCompare(b.exp));
-  const bl=list('bills').filter(b=>b.due&&diff(b.due,t)<=7).sort((a,b)=>a.due.localeCompare(b.due));
-  const dc=list('docs').filter(d=>d.exp&&diff(d.exp,t)<=30).sort((a,b)=>a.exp.localeCompare(b.exp));
-  const todoLi=x=>{const[w,l]=x.due?when(x.due):['',''];return`<div class="li">${ck(false,'todo-toggle',x.id)}<span class="t">${esc(x.text)}</span>${l?`<span class="tag ${w}">${l}</span>`:''}</div>`};
-  return`<div class="grid">
-  <section class="pn"><h2>Pasti di oggi <a href="#menu">Settimana</a></h2>${meals}</section>
-  <section class="pn"><h2>Impegni <a href="#impegni">Tutti</a></h2>${td.length||tdn.length?td.map(todoLi).join('')+tdn.map(todoLi).join(''):'<div class="sub">Niente in scadenza oggi.</div>'}</section>
-  <section class="pn"><h2>Casa <a href="#faccende">Faccende</a></h2>${ch.length?ch.map(c=>{const[w,l]=when(choreDue(c));return`<div class="li"><span class="t">${esc(c.name)}</span><span class="tag ${w}">${w==='late'?'In ritardo':'Oggi'}</span><button class="btn g s" data-a="chore-done" data-id="${esc(c.id)}" type="button">Fatto</button></div>`}).join(''):'<div class="sub">Nessuna faccenda in scadenza.</div>'}</section>
-  <section class="pn"><h2>Spesa · ${sh.length} <a href="#spesa">Apri lista</a></h2>${sh.length?sh.slice(0,6).map(i=>`<div class="li">${ck(false,'shop-toggle',i.id)}<span class="t">${esc(i.name)}</span><span class="m">${esc(i.qt)}</span></div>`).join('')+(sh.length>6?`<div class="sub">e altri ${sh.length-6}</div>`:''):'<div class="sub">La lista è vuota.</div>'}</section>
-  ${pn.length?`<section class="pn"><h2>In scadenza in frigo <a href="#dispensa">Dispensa</a></h2>${pn.map(x=>{const[w,l]=expTag(x.exp);return`<div class="li"><span class="t">${esc(x.name)}</span><span class="tag ${w}">${l}</span><button class="btn g s" data-a="pan-used" data-id="${esc(x.id)}" type="button">Finito</button></div>`}).join('')}</section>`:''}
-  ${bl.length?`<section class="pn"><h2>Da pagare <a href="#conti">Conti</a></h2>${bl.map(b=>{const[w,l]=when(b.due);return`<div class="li"><span class="t">${esc(b.name)} <span class="m">· ${eur(b.amount)}</span></span><span class="tag ${w}">${l}</span><button class="btn g s" data-a="bill-paid" data-id="${esc(b.id)}" type="button">Pagata</button></div>`}).join('')}</section>`:''}
-  ${dc.length?`<section class="pn"><h2>Documenti in scadenza <a href="#scadenze">Scadenze</a></h2>${dc.map(d=>{const[w,l]=docTag(d.exp);return`<div class="li"><span class="t">${esc(d.name)}${d.who?` <span class="m">· ${esc(d.who)}</span>`:''}</span><span class="tag ${w}">${l}</span></div>`}).join('')}</section>`:''}
-  </div>`}
-};
-
 V.ricette={
  head:()=>`<div class="hd"><div><h1>Ricette</h1><div class="sub">Apri una ricetta per cambiare le porzioni e mandare gli ingredienti in lista.</div></div><button class="btn" data-a="rec-new" type="button">Nuova ricetta</button></div>
  <form class="add" data-f="noop" role="search"><input id="r-q" placeholder="Cerca per nome o ingrediente…" autocomplete="off" value="${esc(st.rq)}"></form>`,
@@ -288,26 +260,11 @@ V.spesa={
 };
 
 V.faccende={
- head:()=>`<div class="hd"><div><h1>Faccende di casa</h1><div class="sub">Ogni faccenda torna da sola quando è il momento. Premi Fatto e riparte il conto.</div></div><button class="btn" data-a="chore-new" type="button">Nuova faccenda</button></div>`,
+ head:()=>`<div class="hd"><div><h1>Faccende di casa</h1><div class="sub">Ogni faccenda torna da sola quando è il momento. Spunta quando l'hai fatta.</div></div><button class="btn" data-a="chore-new" type="button">Nuova faccenda</button></div>`,
  body(){const cs=list('chores').sort((a,b)=>choreDue(a).localeCompare(choreDue(b)));
   if(!cs.length)return empty('Nessuna faccenda','Aggiungi le cose che si ripetono: lavatrice, lenzuola, bagno, piante…',`<button class="btn" data-a="chore-new" type="button">Nuova faccenda</button><button class="btn g" data-a="seed-chore" type="button">Carica le più comuni</button>`);
   return`<section class="pn">${cs.map(c=>{const d=choreDue(c),n=diff(d,today());const w=n<0?'late':n===0?'now':'';const l=n<0?`In ritardo di ${-n} g`:n===0?'Oggi':n===1?'Domani':`Tra ${n} giorni`;
-   return`<div class="li"><span class="t"><b>${esc(c.name)}</b><br><span class="m">Ogni ${esc(c.every)} giorni${c.room?' · '+esc(c.room):''} · ultima volta ${c.last?short(c.last):'mai'}</span></span><span class="tag ${w}">${l}</span><button class="btn g s" data-a="chore-done" data-id="${esc(c.id)}" type="button">Fatto</button><button class="x" data-a="chore-edit" data-id="${esc(c.id)}" type="button" aria-label="Modifica">✎</button></div>`}).join('')}</section>`}
-};
-
-const AREAS=['Personale','Lavoro','Casa','Famiglia'];
-V.impegni={
- head:()=>`<div class="hd"><div><h1>Impegni</h1><div class="sub">Cose da fare, scadenze, appuntamenti. Data facoltativa.</div></div></div>
- <form class="add" data-f="todo-add"><input id="t-text" placeholder="es. Pagare bolletta luce" autocomplete="off"><input id="t-date" type="date" aria-label="Scadenza"><select id="t-area" aria-label="Area">${AREAS.map(a=>`<option>${a}</option>`).join('')}</select><button class="btn">Aggiungi</button></form>`,
- body(){const t=today();const all=list('todos').filter(x=>st.tarea==='Tutti'||x.area===st.tarea);
-  const open=all.filter(x=>!x.done);
-  const groups=[['In ritardo',open.filter(x=>x.due&&x.due<t)],['Oggi',open.filter(x=>x.due===t)],['Prossimi',open.filter(x=>x.due&&x.due>t)],['Senza data',open.filter(x=>!x.due)]];
-  const done=all.filter(x=>x.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,15);
-  const row=x=>{const[w,l]=x.due?when(x.due):['',''];return`<div class="li${x.done?' done':''}">${ck(x.done,'todo-toggle',x.id)}<span class="t">${esc(x.text)} <span class="m">· ${esc(x.area||'')}</span></span>${l&&!x.done?`<span class="tag ${w}">${l}</span>`:''}${xb('todo-del',x.id)}</div>`};
-  const chips=`<div class="chips">${['Tutti',...AREAS].map(a=>chip(st.tarea===a,'tarea',a,a)).join('')}</div>`;
-  if(!all.length)return chips+empty('Niente da fare','Scrivi qui sopra e premi Invio.','');
-  return chips+`<section class="pn">${groups.filter(g=>g[1].length).map(([n,xs])=>`<div class="aisle">${n}</div>${xs.sort((a,b)=>(a.due||'').localeCompare(b.due||'')).map(row).join('')}`).join('')||'<div class="sub">Tutto fatto.</div>'}
-  ${done.length?`<details><summary>Fatti di recente (${done.length})</summary>${done.map(row).join('')}</details>`:''}</section>`}
+   return`<div class="li">${ck(false,'chore-done',c.id)}<span class="t"><b>${esc(c.name)}</b><br><span class="m">Ogni ${esc(c.every)} giorni${c.room?' · '+esc(c.room):''} · ultima volta ${c.last?short(c.last):'mai'}</span></span><span class="tag ${w}">${l}</span><button class="x" data-a="chore-edit" data-id="${esc(c.id)}" type="button" aria-label="Modifica">✎</button></div>`}).join('')}</section>`}
 };
 
 /* ---------- dispensa ---------- */
@@ -340,9 +297,9 @@ V.conti={
   const tot=ex.reduce((s,x)=>s+(Number(x.amount)||0),0);
   const by={};ex.forEach(x=>by[x.cat||'Altro']=(by[x.cat||'Altro']||0)+(Number(x.amount)||0));
   const cats=Object.entries(by).sort((a,b)=>b[1]-a[1]);const mx=cats[0]?.[1]||1;
-  const billLi=b=>{const[w,l]=b.due?when(b.due):['',''];return`<div class="li"><span class="t"><b>${esc(b.name)}</b> <span class="m">· ${eur(b.amount)}</span><br><span class="m">${EVERY[b.every]||''}</span></span>${l?`<span class="tag ${w}">${l}</span>`:''}<button class="btn g s" data-a="bill-paid" data-id="${esc(b.id)}" type="button">Pagata</button><button class="x" data-a="bill-edit" data-id="${esc(b.id)}" type="button" aria-label="Modifica">✎</button></div>`};
+  const billLi=b=>{const[w,l]=b.due?when(b.due):['',''];return`<div class="li">${ck(false,'bill-tick',b.id)}<span class="t"><b>${esc(b.name)}</b> <span class="m">· ${eur(b.amount)}</span><br><span class="m">${EVERY[b.every]||''}${b.paid?' · pagata il '+short(b.paid):''}</span></span>${l?`<span class="tag ${w}">${l}</span>`:''}<button class="x" data-a="bill-edit" data-id="${esc(b.id)}" type="button" aria-label="Modifica">✎</button></div>`};
   return`<div class="grid">
-  <section class="pn"><h2>Da pagare</h2>${bills.length?bills.map(billLi).join(''):'<div class="sub">Aggiungi luce, gas, affitto, telefono, abbonamenti: ti ricordo la scadenza e quando premi Pagata passa alla prossima.</div>'}</section>
+  <section class="pn"><h2>Da pagare</h2>${bills.length?bills.map(billLi).join(''):'<div class="sub">Aggiungi affitto, luce, gas, telefono, abbonamenti. Ogni mese tornano da soli: spunta quando hai pagato.</div>'}</section>
   <section class="pn"><h2><span>${monthName(st.month)}</span><span class="row"><button class="btn g s" data-a="month" data-v="-1" type="button" aria-label="Mese precedente">‹</button><button class="btn g s" data-a="month" data-v="1" type="button" aria-label="Mese successivo">›</button></span></h2>
    <div class="big">${eur(tot)}</div><div class="sub" style="margin:0 0 12px">${ex.length} spese nel mese</div>
    ${cats.map(([c,v])=>`<div class="bar"><span>${esc(c)}</span><i><b style="width:${(v/mx*100).toFixed(1)}%"></b></i><span>${eur(v)}</span></div>`).join('')}
@@ -353,7 +310,7 @@ function editBill(id){const b=id?S.bills[id]:{every:1,due:today(),cat:'Bollette'
  openM(`<h2>${id?'Modifica pagamento':'Nuova bolletta o pagamento'}</h2><form data-f="bill-save" data-id="${esc(id||'')}">
  <label>Cosa<input id="bf-name" required value="${esc(b.name||'')}" placeholder="es. Luce, Affitto, Netflix"></label>
  <div class="f2"><label>Importo €<input id="bf-amt" inputmode="decimal" value="${b.amount!=null?esc(String(b.amount).replace('.',',')):''}"></label><label>Scadenza<input id="bf-due" type="date" value="${esc(b.due||today())}"></label><label>Si ripete<select id="bf-every">${Object.entries(EVERY).map(([k,v])=>`<option value="${k}"${Number(k)===Number(b.every)?' selected':''}>${v}</option>`).join('')}</select></label><label>Categoria<select id="bf-cat">${ECATS.map(c=>`<option${c===b.cat?' selected':''}>${c}</option>`).join('')}</select></label></div>
- <div class="hint">Per le bollette con importo variabile metti una stima: quando la paghi puoi correggere l'importo.</div>
+ <div class="hint">Per importi che cambiano (luce, gas) metti una stima e correggila qui quando arriva la bolletta. La spunta registra l'importo scritto qui.</div>
  <div class="row" style="margin-top:16px"><button class="btn">Salva</button>${id?`<button class="btn g" data-a="bill-del" data-id="${esc(id)}" type="button">Elimina</button>`:''}<button class="btn g" data-a="close" type="button">Annulla</button></div></form>`)}
 function payBill(id){const b=S.bills[id];if(!b)return;
  openM(`<h2>Pagata: ${esc(b.name)}</h2><form data-f="bill-pay" data-id="${esc(id)}"><div class="f2"><label>Importo pagato €<input id="pf-amt" inputmode="decimal" value="${esc(String(b.amount??'').replace('.',','))}"></label><label>Data<input id="pf-date" type="date" value="${today()}"></label></div>
@@ -376,14 +333,114 @@ function editDoc(id){const d=id?S.docs[id]:{};
  <label>Note<input id="df-note" value="${esc(d.note||'')}" placeholder="es. numero polizza, dove si rinnova"></label>
  <div class="row" style="margin-top:16px"><button class="btn">Salva</button>${id?`<button class="btn g" data-a="doc-del" data-id="${esc(id)}" type="button">Elimina</button>`:''}<button class="btn g" data-a="close" type="button">Annulla</button></div></form>`)}
 
+/* ---------- agenda dal calendario iPhone ---------- */
+let AG={at:0,items:[]};try{AG=JSON.parse(localStorage.getItem('casa.agenda'))||AG}catch(e){}
+const agFor=k=>AG.items.filter(e=>e.d===k).sort((a,b)=>(a.t||'').localeCompare(b.t||''));
+function parseAgenda(txt){const out=[];for(const l of String(txt).split(/\r?\n/)){const p=l.split('|').map(x=>x.trim());if(p.length<3)continue;
+ const m=p[0].match(/(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{1,2}):(\d{2}))?/);if(!m)continue;const t=m[4]?pad(m[4])+':'+m[5]:'';
+ const e2=p[1].match(/(\d{1,2}):(\d{2})\s*$/);const fine=e2?pad(e2[1])+':'+e2[2]:'';
+ out.push({d:`${m[1]}-${m[2]}-${m[3]}`,t:t==='00:00'&&(fine==='00:00'||fine==='23:59')?'':t,f:fine,title:p[2],loc:p[3]||''})}return out}
+const agRow=e=>`<div class="li"><span class="tag">${e.t?esc(e.t):'Tutto il giorno'}</span><span class="t">${esc(e.title)}${e.loc?`<br><span class="m">${esc(e.loc)}</span>`:''}</span></div>`;
+
+/* ---------- invio a Promemoria e Calendario (Comandi) ---------- */
+const SC={rem:'Casa Promemoria',cal:'Casa Calendario',ag:'Casa Agenda'};
+const runSC=(name,text)=>{location.href='shortcuts://run-shortcut?name='+encodeURIComponent(name)+(text!=null?'&input=text&text='+encodeURIComponent(text):'')};
+function itemFor(c,x){if(c==='todos')return{titolo:x.text,data:x.due||today(),ora:x.time||'',lista:x.area==='Lavoro'?'Lavoro':'Casa'};
+ if(c==='bills')return{titolo:`Pagare ${x.name}${x.amount?' ('+eur(x.amount)+')':''}`,data:x.due||today(),ora:'',lista:'Casa'};
+ if(c==='docs')return{titolo:`Scade: ${x.name}${x.who?' di '+x.who:''}`,data:x.exp||today(),ora:'',lista:'Casa'}}
+function payload(it){const ora=it.ora||'09:00';const[h,m]=ora.split(':').map(Number);const fine=pad((h+1)%24)+':'+pad(m);
+ return JSON.stringify({titolo:it.titolo,quando:`${it.data} ${ora}`,fine:`${it.data} ${fine}`,lista:it.lista,tuttoIlGiorno:!it.ora})}
+function openSend(c,id){const x=S[c][id];if(!x)return;const it=itemFor(c,x);
+ openM(`<h2>Invia a iPhone</h2><p class="sub" style="margin-top:8px"><b>${esc(it.titolo)}</b><br>${esc(fmtDay(it.data))}${it.ora?' alle '+esc(it.ora):', avviso alle 9:00'}</p>
+ <div class="row" style="margin-top:16px"><button class="btn" data-a="send" data-k="rem" data-c="${c}" data-id="${esc(id)}" type="button">Promemoria</button><button class="btn" data-a="send" data-k="cal" data-c="${c}" data-id="${esc(id)}" type="button">Calendario</button></div>
+ <p class="hint" style="margin-top:14px">Usa i Comandi "${SC.rem}" e "${SC.cal}". Se non li hai ancora creati, trovi come fare in Impostazioni.</p>`)}
+const sentTag=x=>x.sent?`<span class="tag" title="Inviato a iPhone">${x.sent.rem&&x.sent.cal?'Promemoria e Calendario':x.sent.rem?'In Promemoria':'In Calendario'}</span>`:'';
+const sendBtn=(c,id)=>`<button class="x" data-a="send-open" data-c="${c}" data-id="${esc(id)}" type="button" aria-label="Invia a Promemoria o Calendario">↗</button>`;
+
+/* ---------- Casa: schermata principale ---------- */
+const SUBS=['spesa','menu','ricette','dispensa','faccende','conti','scadenze','impegni'];
+V.casa={
+ head:()=>`<div class="hd"><div><h1>${esc(fmtDay(today()).replace(/^./,c=>c.toUpperCase()))}</h1></div></div>
+ <form class="add" data-f="quick"><select id="q-type" aria-label="Tipo"><option value="todo">Impegno</option><option value="shop">Spesa</option></select><input id="q-text" placeholder="Aggiungi al volo…" autocomplete="off"><button class="btn">Aggiungi</button></form>`,
+ body(){const t=today();const rows=[];
+  agFor(t).forEach(e=>rows.push(agRow(e)));
+  const m=S.menu[t]||{};
+  ['lunch','dinner'].forEach(k=>{const tx=mealTxt(m[k]);const rid=m[k]?.rid&&S.recipes[m[k].rid]?m[k].rid:'';
+   rows.push(`<div class="li"><span class="tag">${k==='lunch'?'Pranzo':'Cena'}</span><span class="t">${tx?esc(tx):'<span class="m">da decidere</span>'}</span><button class="btn g s" data-a="${rid?'rec-open':'menu-cell'}" data-id="${esc(rid)}" data-day="${t}" data-meal="${k}" type="button">${rid?'Ricetta':tx?'Cambia':'Scegli'}</button></div>`)});
+  list('todos').filter(x=>!x.done&&x.area!=='Lavoro'&&x.due&&x.due<=t).sort((a,b)=>(a.due+(a.time||'')).localeCompare(b.due+(b.time||''))).forEach(x=>{const[w,l]=when(x.due);
+   rows.push(`<div class="li">${ck(false,'todo-toggle',x.id)}<span class="t">${esc(x.text)}</span><span class="tag ${w}">${x.time&&x.due===t?esc(x.time):l}</span></div>`)});
+  list('chores').filter(c=>choreDue(c)<=t).forEach(c=>{const late=choreDue(c)<t;
+   rows.push(`<div class="li">${ck(false,'chore-done',c.id)}<span class="t">${esc(c.name)}</span>${late?'<span class="tag late">In ritardo</span>':''}</div>`)});
+  list('bills').filter(b=>b.due&&diff(b.due,t)<=3).forEach(b=>{const[w,l]=when(b.due);
+   rows.push(`<div class="li">${ck(false,'bill-tick',b.id)}<span class="t">Pagare ${esc(b.name)} <span class="m">· ${eur(b.amount)}</span></span><span class="tag ${w}">${l}</span></div>`)});
+  list('docs').filter(d=>d.exp&&diff(d.exp,t)<=14).forEach(d=>{const[w,l]=docTag(d.exp);
+   rows.push(`<div class="li"><span class="t">${esc(d.name)}${d.who?` <span class="m">· ${esc(d.who)}</span>`:''}</span><span class="tag ${w}">${l}</span></div>`)});
+  list('pantry').filter(x=>x.exp&&diff(x.exp,t)<=2).forEach(x=>{const[w,l]=expTag(x.exp);
+   rows.push(`<div class="li"><span class="t">${esc(x.name)}</span><span class="tag ${w}">${l}</span><button class="btn g s" data-a="pan-used" data-id="${esc(x.id)}" type="button">Finito</button></div>`)});
+  const sh=list('shop').filter(i=>!i.done).length,open=list('todos').filter(x=>!x.done&&x.area!=='Lavoro').length;
+  const due=list('chores').filter(c=>choreDue(c)<=t).length,mon=list('expenses').filter(x=>(x.date||'').startsWith(t.slice(0,7))).reduce((a,x)=>a+(Number(x.amount)||0),0);
+  const nd=list('docs').filter(d=>d.exp&&diff(d.exp,t)<=30).length,pe=list('pantry').filter(x=>x.exp&&diff(x.exp,t)<=3).length;
+  const tiles=[['spesa','Spesa',sh?`${sh} da prendere`:'Lista vuota'],['menu','Menu',mealTxt((S.menu[t]||{}).dinner)?'Cena: '+mealTxt(S.menu[t].dinner):'Settimana'],['ricette','Ricette',`${list('recipes').length} ricette`],['dispensa','Dispensa',pe?`${pe} in scadenza`:`${list('pantry').length} cose`],['faccende','Faccende',due?`${due} da fare`:'Tutto in ordine'],['conti','Conti',eur(mon)+' questo mese'],['scadenze','Scadenze',nd?`${nd} entro 30 giorni`:'Nessuna vicina'],['impegni','Impegni',open?`${open} aperti`:'Niente da fare']];
+  return`<section class="pn"><h2>Oggi</h2>${rows.join('')}</section>
+  <div class="tiles">${tiles.map(([h,n,s])=>`<a class="tile" href="#${h}"><b>${n}</b><span>${esc(s)}</span></a>`).join('')}</div>`}
+};
+
+/* ---------- impegni (Casa) e Lavoro ---------- */
+function todoBody(area){const t=today();const all=list('todos').filter(x=>area==='Lavoro'?x.area==='Lavoro':x.area!=='Lavoro');
+ const open=all.filter(x=>!x.done);const k=x=>(x.due||'')+(x.time||'');
+ const groups=[['In ritardo',open.filter(x=>x.due&&x.due<t)],['Oggi',open.filter(x=>x.due===t)],['Prossimi',open.filter(x=>x.due&&x.due>t)],['Senza data',open.filter(x=>!x.due)]];
+ const done=all.filter(x=>x.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,15);
+ const row=x=>{const[w,l]=x.due?when(x.due):['',''];const lab=x.due===t&&x.time?x.time:(l+(x.time&&x.due!==t?' '+x.time:''));
+  return`<div class="li${x.done?' done':''}">${ck(x.done,'todo-toggle',x.id)}<span class="t">${esc(x.text)}${x.done?'':sentTag(x)?'<br>'+sentTag(x):''}</span>${lab&&!x.done?`<span class="tag ${w}">${esc(lab)}</span>`:''}${x.done?'':sendBtn('todos',x.id)}${xb('todo-del',x.id)}</div>`};
+ if(!all.length)return empty('Niente da fare','Scrivi qui sopra e premi Invio. Data e ora sono facoltative.','');
+ return`<section class="pn">${groups.filter(g=>g[1].length).map(([n,xs])=>`<div class="aisle">${n}</div>${xs.sort((a,b)=>k(a).localeCompare(k(b))).map(row).join('')}`).join('')||'<div class="sub">Tutto fatto.</div>'}
+ ${done.length?`<details><summary>Fatti di recente (${done.length})</summary>${done.map(row).join('')}</details>`:''}</section>`}
+const todoForm=area=>`<form class="add" data-f="todo-add" data-area="${area}"><input id="t-text" placeholder="${area==='Lavoro'?'es. Chiamare il commercialista':'es. Pagare la mensa'}" autocomplete="off"><input id="t-date" type="date" aria-label="Giorno"><input id="t-time" type="time" aria-label="Ora" style="flex:0 1 120px"><button class="btn">Aggiungi</button></form>`;
+V.impegni={
+ head:()=>`<div class="hd"><div><h1>Impegni di casa</h1><div class="sub">Con ↗ li mandi a Promemoria o al Calendario dell'iPhone.</div></div></div>${todoForm('Casa')}`,
+ body:()=>todoBody('Casa')
+};
+V.lavoro={
+ head:()=>`<div class="hd"><div><h1>Lavoro</h1><div class="sub">${esc(fmtDay(today()).replace(/^./,c=>c.toUpperCase()))}</div></div></div>${todoForm('Lavoro')}`,
+ body(){const t=today();const days=[...new Set(AG.items.filter(e=>e.d>=t).map(e=>e.d))].sort().slice(0,4);
+  const ag=`<section class="pn" style="margin-bottom:16px"><h2>Calendario${AG.at?` <span class="m" style="font-size:13px;font-weight:500">aggiornato ${new Date(AG.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}</h2>
+  ${days.length?days.map(d=>`<div class="aisle">${d===t?'Oggi':esc(fmtDay(d))}</div>${agFor(d).map(agRow).join('')}`).join(''):'<div class="sub">Porta qui gli appuntamenti del calendario dell\'iPhone.</div>'}
+  <div class="row" style="margin-top:12px"><button class="btn g s" data-a="ag-run" type="button">1. Leggi il calendario</button><button class="btn g s" data-a="ag-paste" type="button">2. Incolla</button></div></section>`;
+  return ag+todoBody('Lavoro')}
+};
+
+/* ---------- impostazioni ---------- */
+function openSettings(){const n=COLS.reduce((a,c)=>a+list(c).length,0);
+ openM(`<h2>Impostazioni</h2>
+ <h3>Backup</h3><p class="sub">I dati restano solo su questo iPhone. Salva un backup ogni tanto in File o iCloud Drive.</p>
+ <div class="row" style="margin-top:10px"><button class="btn" data-a="bk-export" type="button">Salva backup (${n} elementi)</button><label class="btn g" style="display:inline-flex;align-items:center;margin:0;font-size:16px">Ripristina da file<input id="bk-file" type="file" accept=".json,application/json" hidden></label></div>
+ <h3>Promemoria e Calendario</h3><p class="sub">L'app parla con l'iPhone attraverso tre Comandi, da creare una volta nell'app Comandi con questi nomi esatti:</p>
+ <ul class="ing" style="columns:1"><li><b>${SC.rem}</b>: crea un promemoria</li><li><b>${SC.cal}</b>: crea un evento nel calendario</li><li><b>${SC.ag}</b>: copia gli appuntamenti dei prossimi 7 giorni</li></ul>
+ <p class="hint" style="margin-top:8px">Ognuno riceve dall'app un dizionario con: titolo, quando (aaaa-mm-gg hh:mm), fine, lista, tuttoIlGiorno. ${SC.ag} deve copiare righe nel formato: inizio | fine | titolo | luogo.</p>
+ <div class="row" style="margin-top:10px"><button class="btn g s" data-a="sc-test" data-k="rem" type="button">Prova Promemoria</button><button class="btn g s" data-a="sc-test" data-k="cal" type="button">Prova Calendario</button></div>`);
+ $('#bk-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const data=d.data||d;let k=0;
+  for(const c of COLS)if(data[c]&&typeof data[c]==='object'){S[c]=data[c];saveLocal(c);k++}
+  if(!k)throw 0;closeM();render();toast('Backup ripristinato')}catch(err){toast('File non valido')}})}
+function pasteAgenda(txt){const it=parseAgenda(txt);if(!it.length){openM(`<h2>Incolla l'agenda</h2><p class="sub">Non ho trovato appuntamenti negli appunti. Esegui prima "${SC.ag}", oppure incolla qui sotto.</p><textarea id="ag-txt" rows="6" style="margin-top:12px"></textarea><div class="row" style="margin-top:12px"><button class="btn" data-a="ag-txt" type="button">Usa questo testo</button></div>`);return false}
+ AG={at:Date.now(),items:it};try{localStorage.setItem('casa.agenda',JSON.stringify(AG))}catch(e){}render();toast(`${it.length} appuntamenti dal calendario`);return true}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='settings')openSettings();
+ else if(a==='send-open')openSend(b.dataset.c,b.dataset.id);
+ else if(a==='send'){const c=b.dataset.c,id=b.dataset.id,k=b.dataset.k,x=S[c][id];if(!x)return;runSC(SC[k],payload(itemFor(c,x)));put(c,id,{...x,sent:{...(x.sent||{}),[k]:Date.now()}});closeM()}
+ else if(a==='sc-test'){const k=b.dataset.k;runSC(SC[k],payload({titolo:'Prova dall\'app Casa',data:today(),ora:'',lista:'Casa'}))}
+ else if(a==='ag-run')runSC(SC.ag);
+ else if(a==='ag-paste'){try{const t=await navigator.clipboard.readText();pasteAgenda(t)}catch(err){pasteAgenda('')}}
+ else if(a==='ag-txt'){if(pasteAgenda($('#ag-txt').value))closeM()}
+});
+
 /* ---------- render ---------- */
 let rq=0;
 function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;
- const v=V[cur];if(headFor!==cur){$('#head').innerHTML=v.head();headFor=cur}
+ const v=V[cur];if(headFor!==cur){$('#head').innerHTML=(SUBS.includes(cur)?'<a class="back" href="#casa">‹ Casa</a>':'')+v.head();headFor=cur}
  $('#body').innerHTML=v.body();
  if(modal.refresh)modal.refresh()})}
-function route(){const h=location.hash.slice(1);cur=V[h]?h:'oggi';headFor=null;
- document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===cur));{const n=$('#nav'),o=n.querySelector('a.on');if(o)n.scrollLeft=o.offsetLeft-n.clientWidth/2+o.offsetWidth/2}render();window.scrollTo(0,0)}
+function route(){const h=location.hash.slice(1);cur=V[h]?h:'casa';headFor=null;const top=SUBS.includes(cur)?'casa':cur;
+ document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===top));render();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 /* ---------- modale ---------- */
@@ -495,6 +552,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
  case'bill-new':editBill(null);break;
  case'bill-edit':editBill(id);break;
  case'bill-paid':payBill(id);break;
+ case'bill-tick':{const b0=S.bills[id];if(!b0)break;const eid=nid();put('expenses',eid,{desc:b0.name,amount:Number(b0.amount)||0,cat:b0.cat||'Bollette',date:today(),bill:id,at:Date.now()});
+  if(Number(b0.every))put('bills',id,{...b0,due:addM(b0.due||today(),Number(b0.every)),paid:today()});else del('bills',id,false);
+  toast(`${b0.name}: pagata${Number(b0.every)?', prossima '+short(addM(b0.due||today(),Number(b0.every))):''}`,()=>{put('bills',id,b0);del('expenses',eid,false)});break}
  case'bill-del':closeM();del('bills',id);break;
  case'exp-del':del('expenses',id);break;
  case'exp-cat':{const x=S.expenses[id];if(x){const n=ECATS[(ECATS.indexOf(x.cat)+1)%ECATS.length];put('expenses',id,{...x,cat:n});st.exOpen=true}break}
@@ -509,9 +569,9 @@ document.addEventListener('change',e=>{if(e.target.id==='q-type')st.qtype=e.targ
 
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');if(!f)return;e.preventDefault();const t=f.dataset.f,v=id=>$('#'+id)?.value.trim()||'';
  switch(t){
- case'quick':{const x=v('q-text');if(!x)return;if($('#q-type').value==='shop'){x.split(',').forEach(s=>{const p=pIng(s);addShop(p.n,p.q!=null?fq(p.q)+(p.u?' '+p.u:''):'')});toast('Aggiunto alla spesa')}else{put('todos',nid(),{text:x,due:today(),area:'Personale',done:false,at:Date.now()});toast('Aggiunto agli impegni di oggi')}$('#q-text').value='';break}
+ case'quick':{const x=v('q-text');if(!x)return;if($('#q-type').value==='shop'){x.split(',').forEach(s=>{const p=pIng(s);addShop(p.n,p.q!=null?fq(p.q)+(p.u?' '+p.u:''):'')});toast('Aggiunto alla spesa')}else{put('todos',nid(),{text:x,due:today(),area:'Casa',done:false,at:Date.now()});toast('Aggiunto agli impegni di oggi')}$('#q-text').value='';break}
  case'shop-add':{const x=v('s-text');if(!x)return;x.split(',').forEach(s=>{const p=pIng(s);addShop(p.n,p.q!=null?fq(p.q)+(p.u?' '+p.u:''):'')});$('#s-text').value='';$('#s-text').focus();break}
- case'todo-add':{const x=v('t-text');if(!x)return;put('todos',nid(),{text:x,due:v('t-date')||'',area:$('#t-area').value,done:false,at:Date.now()});$('#t-text').value='';$('#t-date').value='';$('#t-text').focus();break}
+ case'todo-add':{const x=v('t-text');if(!x)return;put('todos',nid(),{text:x,due:v('t-date')||(v('t-time')?today():''),time:v('t-time'),area:f.dataset.area||'Casa',done:false,at:Date.now()});$('#t-text').value='';$('#t-date').value='';$('#t-time').value='';$('#t-text').focus();break}
  case'rec-save':{const id=f.dataset.id||nid();const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
   const r={...(S.recipes[id]||{}),name:v('rf-name'),cat:v('rf-cat'),time:Number(v('rf-time'))||'',serv:Math.max(1,Number(v('rf-serv'))||4),ing:lines($('#rf-ing').value),steps:lines($('#rf-steps').value),notes:v('rf-notes')};
   if(!r.name)return;put('recipes',id,r);openRec(id);toast('Ricetta salvata');break}
