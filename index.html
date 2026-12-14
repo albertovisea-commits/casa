@@ -28,7 +28,9 @@ header{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--ln);p
 .top{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:1180px;margin:auto}
 .brand{font:700 20px/1 Figtree,sans-serif;letter-spacing:-.01em}
 .tb{background:none;color:var(--ink);border:1px solid var(--ln);border-radius:10px;padding:8px 14px;font-weight:700;min-height:40px}
-body{-webkit-tap-highlight-color:transparent}
+body{-webkit-tap-highlight-color:transparent;overscroll-behavior-y:none}
+button,nav,label.btn,.chip,.card,.cell,.tag,.brand{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+@media(display-mode:standalone){html,body{overscroll-behavior:none}}
 .rvl{max-height:46vh;overflow-y:auto;margin-top:10px;border-top:1px solid var(--ln)}
 .cb{border:0;background:none;padding:0;color:var(--red);font-weight:600;font-size:14px;text-decoration:underline dotted}
 nav{display:flex;gap:4px;max-width:1180px;margin:10px auto 0;overflow-x:auto}
