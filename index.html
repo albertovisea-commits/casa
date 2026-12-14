@@ -387,6 +387,7 @@ div.w:active{transform:none}a.w:active{transform:scale(.96)}
 .rem2 .sync{border:0;border-radius:14px;padding:6px 10px;font:inherit;font-size:12px;font-weight:600;background:light-dark(#f2f2f1,#2a2a2a);color:var(--mut);cursor:pointer;touch-action:manipulation}.rem2 .sync.on{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
 .rem2 .pull{width:30px;height:30px;border-radius:50%;border:0;background:light-dark(#f2f2f1,#2a2a2a);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;touch-action:manipulation;padding:0}
 .rem2 .pullb{display:block;width:100%;margin:10px 0 2px;border:0;border-radius:16px;background:var(--red);color:#fff;padding:12px 14px;font:inherit;font-size:15px;text-align:left;cursor:pointer;touch-action:manipulation;animation:glow 1.6s ease-in-out infinite}.rem2 .pullb small{display:block;opacity:.85;font-size:12px;margin-top:2px}
+.top .tr{display:flex;gap:10px}#rlb svg{transition:transform .2s}#rlb.spin svg{animation:spin .8s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 .mem{display:flex;flex-wrap:wrap;gap:6px}.sug h2 .k{color:var(--red)}
 .mem .chip{background:var(--soft)}
 .pn h2 .k{font-size:12px;margin-left:6px}
@@ -395,7 +396,7 @@ div.w:active{transform:none}a.w:active{transform:scale(.96)}
 </head>
 <body>
 <header>
- <div class="top"><a class="rb" href="#casa" aria-label="Casa" id="hb"></a><div class="brand" id="brand"></div><button class="rb" data-a="settings" type="button" aria-label="Impostazioni" id="sb"></button></div>
+ <div class="top"><a class="rb" href="#casa" aria-label="Casa" id="hb"></a><div class="brand" id="brand"></div><span class="tr"><button class="rb" data-a="app-reload" type="button" aria-label="Aggiorna l'app" id="rlb"></button><button class="rb" data-a="settings" type="button" aria-label="Impostazioni" id="sb"></button></span></div>
 </header>
 <nav id="nav" aria-label="Sezioni">
   <a href="#casa" data-v="casa" aria-label="Casa" id="n1"></a>
@@ -636,6 +637,7 @@ const sendBtn=(c,id)=>`<button class="x" data-a="send-open" data-c="${c}" data-i
 const SUBS=['spesa','menu','ricette','dispensa','faccende','conti','scadenze','impegni'];
 const IC={
  phone:'<rect x="7" y="3" width="10" height="18" rx="2.5"/><path d="M11 18h2"/>',
+ reload:'<path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v5h-5"/>',
  home:'<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 20v-6h4v6"/>',
  grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
  brief:'<rect x="3" y="7" width="18" height="13" rx="3"/><path d="M9 7V5.5A1.5 1.5 0 0 1 10.5 4h3A1.5 1.5 0 0 1 15 5.5V7M3 12.5h18"/>',
@@ -807,6 +809,7 @@ function pasteAgenda(txt){const it=parseAgenda(txt);if(!it.length){openM(`<h2>In
  AG={at:Date.now(),items:it};try{localStorage.setItem('casa.agenda',JSON.stringify(AG))}catch(e){}render();toast(`${it.length} appuntamenti dal calendario`);return true}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
  if(a==='settings')openSettings();
+ else if(a==='app-reload')appReload();
  else if(a==='send-open')openSend(b.dataset.c,b.dataset.id);
  else if(a==='send'){const c=b.dataset.c,id=b.dataset.id,k=b.dataset.k,x=S[c][id];if(!x)return;runSC(SC[k],payload(itemFor(c,x)));put(c,id,{...x,sent:{...(x.sent||{}),[k]:Date.now()}});closeM()}
  else if(a==='sc-test'){const k=b.dataset.k;runSC(SC[k],payload({titolo:'Prova dall\'app Casa',data:today(),ora:'',lista:'Casa'}))}
@@ -1075,7 +1078,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
  case'doc-save':{const id=f.dataset.id||nid();const name=v('df-name');if(!name)return;put('docs',id,{name,who:v('df-who'),exp:v('df-exp'),note:v('df-note')});closeM();break}
  }});
 
-$('#hb').innerHTML=ico('home');$('#sb').innerHTML=ico('sliders');$('#n1').innerHTML=ico('grid');$('#n2').innerHTML=ico('brief');
+$('#hb').innerHTML=ico('home');$('#sb').innerHTML=ico('sliders');$('#rlb').innerHTML=ico('reload');$('#n1').innerHTML=ico('grid');$('#n2').innerHTML=ico('brief');
 
 /* ---------- date e orari in formato europeo ---------- */
 function fmtField(i){if(i.type==='date'){if(!i.value)return['gg/mm/aaaa',1];const[y,m,d]=i.value.split('-');return[`${d}/${m}/${y}`,0]}
@@ -1090,6 +1093,17 @@ route();
 
 /* ---------- funziona senza rete ---------- */
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* tasto ricarica: scarica l'ultima versione e riavvia, senza perdere i dati */
+async function appReload(){const btn=$('#rlb');btn?.classList.add('spin');
+ try{const fresh=await fetch('./index.html?v='+Date.now(),{cache:'no-store'});if(!fresh.ok)throw 0;
+  if(window.caches){const html=await fresh.text();const ks=await caches.keys();
+   for(const k of ks){const c=await caches.open(k);const h={headers:{'Content-Type':'text/html; charset=utf-8'}};await c.put('./',new Response(html,h));await c.put('./index.html',new Response(html,h))}}
+  const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();
+  if(reg){try{await reg.update()}catch(e){}const nw=reg.installing||reg.waiting;
+   if(nw)await new Promise(ok=>{const t=setTimeout(ok,5000);const chk=()=>{if(nw.state==='activated'||nw.state==='redundant'){clearTimeout(t);ok()}};nw.addEventListener('statechange',chk);chk()})}
+  sessionStorage.setItem('casa.reloaded','1');setTimeout(()=>location.reload(),250)}
+ catch(e){btn?.classList.remove('spin');toast('Niente internet: riprova quando sei connesso. I tuoi dati sono al sicuro.')}}
+if(sessionStorage.getItem('casa.reloaded')){sessionStorage.removeItem('casa.reloaded');setTimeout(()=>toast('App aggiornata ✓'),400)}
 try{navigator.storage?.persist?.()}catch(e){}
 
 /* ---------- backup ---------- */
