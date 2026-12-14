@@ -375,6 +375,10 @@ nav#nav a.on{background:var(--red);color:#fff}
 .yu{font-weight:700}
 .srv p{margin:6px 0}
 .ing li b{color:var(--red)}
+.mem{display:flex;flex-wrap:wrap;gap:6px}
+.mem .chip{background:var(--soft)}
+.pn h2 .k{font-size:12px;margin-left:6px}
+.btn.s.rd{padding:6px 16px}
 </style>
 </head>
 <body>
@@ -406,7 +410,7 @@ const short=k=>{const d=parseK(k);return d.getDate()+' '+MON[d.getMonth()].slice
 const when=k=>{const n=diff(k,today());return n<0?['late',n===-1?'Ieri':`${-n} giorni fa`]:n===0?['now','Oggi']:n===1?['','Domani']:n<7?['',DOW[parseK(k).getDay()]]:['',short(k)]};
 
 /* ---------- dati ---------- */
-const COLS=['recipes','menu','shop','chores','todos','pantry','bills','expenses','docs','wrecipes'];
+const COLS=['recipes','menu','shop','chores','todos','pantry','bills','expenses','docs','wrecipes','shopmem','shoplists'];
 const S={};let db=null,uid=null;
 for(const c of COLS){try{S[c]=JSON.parse(localStorage.getItem('casa.'+c))||{}}catch{S[c]={}}}
 const saveLocal=c=>{try{localStorage.setItem('casa.'+c,JSON.stringify(S[c]))}catch{}};
@@ -441,8 +445,10 @@ const AISLES=[
 const aisleOf=n=>{n=n.toLowerCase();for(const[a,ks]of AISLES)if(ks.some(k=>n.includes(k)))return a;return 'Altro'};
 const AORDER=['Frutta e verdura','Pane e forno','Carne e pesce','Latticini e uova','Dispensa','Surgelati','Bevande','Casa e igiene','Altro'];
 
+const memId=n=>'m_'+n.toLowerCase().trim().replace(/\s+/g,' ').split('').reduce((h,c)=>(h*33^c.charCodeAt(0))>>>0,5381).toString(36);
+function remember(name,qt){const id=memId(name),o=S.shopmem[id];put('shopmem',id,{name:o?.name||name,qt:qt||o?.qt||'',aisle:aisleOf(name),n:(o?.n||0)+1,last:Date.now()})}
 function addShop(name,qt,src){
- name=name.trim();if(!name)return;
+ name=name.trim();if(!name)return;remember(name,qt);
  const ex=list('shop').find(i=>!i.done&&i.name.toLowerCase()===name.toLowerCase());
  if(ex){let q=ex.qt||'';
   const a=pIng(q+' x'),b=pIng(qt+' x');
@@ -492,14 +498,21 @@ V.menu={
 };
 
 V.spesa={
- head:()=>`<div class="hd"><div><h1>Lista della spesa</h1><div class="sub">Divisa per reparto, nell'ordine del supermercato.</div></div><div class="row"><button class="btn g s" data-a="shop-copy" type="button">Copia lista</button><button class="btn g s" data-a="shop-clear" type="button">Togli i presi</button></div></div>
+ head:()=>`<div class="hd"><div><h1>Lista della spesa</h1><div class="sub">Divisa per reparto, nell'ordine del supermercato.</div></div><div class="row"><button class="btn g s" data-a="shop-copy" type="button">Copia</button><button class="btn g s" data-a="list-save" type="button">Salva lista</button><button class="btn g s" data-a="shop-clear" type="button">Togli i presi</button></div></div>
  <form class="add" data-f="shop-add"><input id="s-text" placeholder="es. 2 kg patate, latte, detersivo" autocomplete="off"><button class="btn">Aggiungi</button></form>`,
  body(){const all=list('shop');const open=all.filter(i=>!i.done),done=all.filter(i=>i.done);
-  if(!all.length)return empty('Lista vuota','Scrivi cosa ti serve (anche più cose separate da virgola), oppure aggiungi gli ingredienti da una ricetta o dal menu.',`<a class="btn g" href="#menu" style="text-decoration:none;display:inline-flex;align-items:center">Vai al menu</a>`);
   const g={};for(const i of open)(g[i.aisle||'Altro']??=[]).push(i);
   const row=i=>`<div class="li${i.done?' done':''}">${ck(i.done,'shop-toggle',i.id)}<span class="t">${esc(i.name)}${i.src?` <span class="m">· ${esc(i.src)}</span>`:''}</span><span class="m">${esc(i.qt)}</span>${xb('shop-del',i.id)}</div>`;
-  return`<div class="grid"><section class="pn">${open.length?AORDER.filter(a=>g[a]).map(a=>`<div class="aisle">${a}</div>${g[a].sort((x,y)=>x.name.localeCompare(y.name)).map(row).join('')}`).join(''):'<div class="sub">Tutto preso.</div>'}
-  ${done.length?`<details><summary>Già nel carrello (${done.length})</summary>${done.map(row).join('')}</details>`:''}</section></div>`}
+  const main=all.length?`<section class="pn">${open.length?AORDER.filter(a=>g[a]).map(a=>`<div class="aisle">${a}</div>${g[a].sort((x,y)=>x.name.localeCompare(y.name)).map(row).join('')}`).join(''):'<div class="sub">Tutto preso.</div>'}
+  ${done.length?`<details><summary>Già nel carrello (${done.length})</summary>${done.map(row).join('')}</details>`:''}</section>`
+   :empty('Lista vuota','Scrivi cosa ti serve, tocca i prodotti che compri di solito qui sotto, oppure usa una lista salvata.','');
+  const inL=new Set(open.map(i=>i.name.toLowerCase()));
+  const mem=list('shopmem').filter(m=>!inL.has(m.name.toLowerCase())).sort((a,b)=>b.n-a.n||b.last-a.last);
+  const lists=list('shoplists').sort((a,b)=>(b.used||b.at||0)-(a.used||a.at||0));
+  const memH=mem.length?`<section class="pn" style="margin-top:12px"><h2>I soliti <span class="k">tocca per aggiungere</span></h2><div class="mem">${mem.slice(0,18).map(m=>`<button class="chip" data-a="mem-add" data-id="${esc(m.id)}" type="button">+ ${esc(m.name)}</button>`).join('')}</div>
+  ${mem.length>18||mem.length>6?`<details><summary>Tutti i prodotti in memoria (${mem.length})</summary>${mem.map(m=>`<div class="li"><span class="t">${esc(m.name)}${m.qt?` <span class="m">· ${esc(m.qt)}</span>`:''}<br><span class="m">${esc(m.aisle||'Altro')} · ${m.n} ${m.n===1?'volta':'volte'}</span></span><button class="btn g s" data-a="mem-add" data-id="${esc(m.id)}" type="button">Aggiungi</button>${xb('mem-del',m.id,'Dimentica')}</div>`).join('')}</details>`:''}</section>`:'';
+  const listH=`<section class="pn" style="margin-top:12px"><h2>Le mie liste</h2>${lists.length?lists.map(l=>`<div class="li"><span class="t"><b>${esc(l.name)}</b><br><span class="m">${l.items.length} prodotti</span></span><button class="btn s rd" data-a="list-use" data-id="${esc(l.id)}" type="button">Usa</button><button class="x" data-a="list-show" data-id="${esc(l.id)}" type="button" aria-label="Vedi">›</button></div>`).join(''):'<div class="sub">Salva la lista di oggi con "Salva lista": la ritrovi qui e la ricarichi con un tocco, per esempio "Spesa settimanale" o "Cena con amici".</div>'}</section>`;
+  return main+memH+listH}
 };
 
 V.faccende={
@@ -825,6 +838,28 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f="wr
  const id=f.dataset.id||nid();const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);const name=v('wf-name');if(!name)return;
  const r={...(S.wrecipes[id]||{}),name,cat:$('#wf-cat').value,yq:Math.max(.01,parseFloat(v('wf-yq').replace(',','.'))||1),yu:$('#wf-yu').value,ing:lines($('#wf-ing').value),steps:lines($('#wf-steps').value),serv:$('#wf-serv').value.trim()};
  put('wrecipes',id,r);openWR(id);toast('Ricetta salvata')});
+
+
+/* ---------- memoria della spesa e liste salvate ---------- */
+if(!Object.keys(S.shopmem||{}).length&&list('shop').length){for(const i of list('shop')){const id=memId(i.name);S.shopmem[id]={id,name:i.name,qt:i.qt||'',aisle:i.aisle||aisleOf(i.name),n:1,last:Date.now()}}saveLocal('shopmem')}
+function useItems(items){const inL=new Set(list('shop').filter(i=>!i.done).map(i=>i.name.toLowerCase()));let n=0;
+ for(const it of items){if(inL.has(it.name.toLowerCase()))continue;addShop(it.name,it.qt||'');n++}return n}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id;
+ if(a==='mem-add'){const m=S.shopmem[id];if(m){addShop(m.name,m.qt||'');toast(`${m.name} in lista`)}}
+ else if(a==='mem-del'){const m=S.shopmem[id];if(m){del('shopmem',id,false);toast(`${m.name} dimenticato`,()=>put('shopmem',id,m))}}
+ else if(a==='list-save'){const open=list('shop').filter(i=>!i.done);if(!open.length){toast('La lista è vuota');return}
+  openM(`<h2>Salva lista</h2><p class="sub" style="margin-top:6px">${open.length} prodotti. Dagli un nome per ritrovarla.</p><form data-f="list-save" class="add" style="margin-top:14px"><input id="ls-name" placeholder="es. Spesa settimanale" autocomplete="off"><button class="btn">Salva</button></form>
+  <div class="mem" style="margin-top:6px">${open.map(i=>`<span class="tag">${esc(i.name)}</span>`).join('')}</div>`)}
+ else if(a==='list-use'){const l=S.shoplists[id];if(!l)return;const n=useItems(l.items);put('shoplists',id,{...l,used:Date.now()});closeM();toast(n?`${n} prodotti da "${l.name}" aggiunti`:'Erano già tutti in lista')}
+ else if(a==='list-show'){const l=S.shoplists[id];if(!l)return;
+  openM(`<h2>${esc(l.name)}</h2><p class="sub" style="margin-top:6px">${l.items.length} prodotti</p><div style="margin-top:10px">${l.items.map(i=>`<div class="li"><span class="t">${esc(i.name)}</span><span class="m">${esc(i.qt||'')}</span></div>`).join('')}</div>
+  <div class="row" style="margin-top:16px"><button class="btn rd" data-a="list-use" data-id="${esc(id)}" type="button">Usa questa lista</button><button class="btn g" data-a="list-upd" data-id="${esc(id)}" type="button">Sostituisci con la lista attuale</button><button class="btn g" data-a="list-del" data-id="${esc(id)}" type="button">Elimina</button></div>`)}
+ else if(a==='list-upd'){const l=S.shoplists[id];const open=list('shop').filter(i=>!i.done);if(!l||!open.length){toast('La lista attuale è vuota');return}put('shoplists',id,{...l,items:open.map(i=>({name:i.name,qt:i.qt||''}))});closeM();toast(`"${l.name}" aggiornata`)}
+ else if(a==='list-del'){closeM();del('shoplists',id)}
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f="list-save"]');if(!f)return;e.preventDefault();
+ const open=list('shop').filter(i=>!i.done);const name=$('#ls-name').value.trim()||('Spesa del '+short(today()));
+ put('shoplists',nid(),{name,items:open.map(i=>({name:i.name,qt:i.qt||''})),at:Date.now()});closeM();toast(`Lista "${name}" salvata`)});
 
 /* ---------- render ---------- */
 let rq=0;
