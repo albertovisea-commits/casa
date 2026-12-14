@@ -365,6 +365,16 @@ nav#nav a.on{background:var(--red);color:#fff}
 @keyframes draw{from{stroke-dasharray:0 999}}
 @keyframes grow{from{transform:scaleY(.1)}}
 @keyframes growx{from{transform:scaleX(0)}}
+.sec{font-size:20px;font-weight:800;letter-spacing:-.02em;margin:22px 0 2px}
+.fold{margin-bottom:6px}.fold .w{min-height:120px;text-align:left;border:0;font:inherit}
+.fd .bd{position:absolute;top:14px;right:14px}
+.btn.rd{background:var(--red);color:#fff}
+.yr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;padding:10px 12px;background:var(--soft);border-radius:18px}
+.yr .k{font-size:14px;margin-right:4px}
+#wy-in{width:84px;text-align:center;font-weight:700;min-height:40px;padding:6px}
+.yu{font-weight:700}
+.srv p{margin:6px 0}
+.ing li b{color:var(--red)}
 </style>
 </head>
 <body>
@@ -396,7 +406,7 @@ const short=k=>{const d=parseK(k);return d.getDate()+' '+MON[d.getMonth()].slice
 const when=k=>{const n=diff(k,today());return n<0?['late',n===-1?'Ieri':`${-n} giorni fa`]:n===0?['now','Oggi']:n===1?['','Domani']:n<7?['',DOW[parseK(k).getDay()]]:['',short(k)]};
 
 /* ---------- dati ---------- */
-const COLS=['recipes','menu','shop','chores','todos','pantry','bills','expenses','docs'];
+const COLS=['recipes','menu','shop','chores','todos','pantry','bills','expenses','docs','wrecipes'];
 const S={};let db=null,uid=null;
 for(const c of COLS){try{S[c]=JSON.parse(localStorage.getItem('casa.'+c))||{}}catch{S[c]={}}}
 const saveLocal=c=>{try{localStorage.setItem('casa.'+c,JSON.stringify(S[c]))}catch{}};
@@ -717,7 +727,8 @@ V.impegni={
  body:()=>todoBody('Casa')
 };
 V.lavoro={
- head:()=>`<div class="hd"><div><h1>Lavoro</h1><div class="sub">${esc(fmtDay(today()).replace(/^./,c=>c.toUpperCase()))}</div></div></div>${todoForm('Lavoro')}`,
+ head:()=>`<div class="hd"><div><div class="sub" style="margin:0 0 4px">${esc(fmtDay(today()).replace(/^./,c=>c.toUpperCase()))}</div><h1>Lavoro</h1></div><button class="btn rd" data-a="wr-new" type="button">Nuova ricetta</button></div>
+ <h2 class="sec">Ricettario</h2>${folders()}<h2 class="sec">Impegni di lavoro</h2>${todoForm('Lavoro')}`,
  body(){const t=today();const days=[...new Set(AG.items.filter(e=>e.d>=t).map(e=>e.d))].sort().slice(0,4);
   const ag=`<section class="pn" style="margin-bottom:16px"><h2>Calendario${AG.at?` <span class="m" style="font-size:13px;font-weight:500">aggiornato ${new Date(AG.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}</h2>
   ${days.length?days.map(d=>`<div class="aisle">${d===t?'Oggi':esc(fmtDay(d))}</div>${agFor(d).map(agRow).join('')}`).join(''):'<div class="sub">Porta qui gli appuntamenti del calendario dell\'iPhone.</div>'}
@@ -749,13 +760,85 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  else if(a==='ag-txt'){if(pasteAgenda($('#ag-txt').value))closeM()}
 });
 
+/* ---------- Ricettario di lavoro ---------- */
+Object.assign(IC,{
+ pot:'<path d="M4 10h16v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"/><path d="M2 10h20M9 7c0-1.2 1-1.2 1-2.5M14 7c0-1.2 1-1.2 1-2.5"/>',
+ meat:'<path d="M5.5 15C3.5 11 6 5.5 11.5 5.2c5-.3 9 2.8 8.3 7-.7 4-5.2 6.6-9.3 6.2-2.2-.2-3.9-1.5-5-3.4z"/><circle cx="14.5" cy="11" r="1.8"/>',
+ fish:'<path d="M3 12c3.2-4.2 7.4-5.2 11.5-4L19 5v14l-4.5-3c-4.1 1.2-8.3.2-11.5-4z"/><circle cx="12.5" cy="11" r=".9"/>',
+ plates:'<circle cx="7" cy="8" r="3.5"/><circle cx="17" cy="8" r="3.5"/><circle cx="12" cy="16.5" r="3.5"/>',
+ bowl:'<path d="M3.5 11h17a8.5 8.5 0 0 1-17 0z"/><path d="M8 4v4M12 3v5M16 4v4"/>',
+ plate:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/>',
+ jar:'<path d="M8 3h8v3H8z"/><path d="M7 6h10v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2z"/><path d="M7 11h10"/>'
+});
+const WCATS=[['Fondi e brodi','pot'],['Carne','meat'],['Pesce','fish'],['Antipasti','plates'],['Primi','bowl'],['Secondi','plate'],['Fermentati','jar']];
+const YU=['porzioni','kg','litri','pezzi'];
+st.wcat='Tutte';st.wq='';
+const wrs=()=>list('wrecipes');
+const yTxt=(q,u)=>`${fq(q)} ${u==='porzioni'&&Number(q)===1?'porzione':u==='pezzi'&&Number(q)===1?'pezzo':u}`;
+/* quantità scalate, con g→kg e ml→l */
+function wIng(line,f){const p=pIng(line);if(p.q==null)return{qt:'',n:p.n};let q=p.q*f,u=p.u;
+ if(u==='g'&&q>=1000){q/=1000;u='kg'}else if(u==='kg'&&q<1){q*=1000;u='g'}else if(u==='ml'&&q>=1000){q/=1000;u='l'}else if(u==='l'&&q<1){q*=1000;u='ml'}
+ if(!['g','kg','mg','ml','l','dl','cl'].includes(u))q=Math.max(.5,Math.round(q*2)/2);
+ return{qt:fqk(q)+(u?' '+u:''),n:p.n}}
+const fqk=q=>{if(q>=100)return String(Math.round(q));if(q>=10)return String(Math.round(q*10)/10).replace('.',',');return String(Math.round(q*100)/100).replace('.',',')};
+const folders=()=>`<div class="bento fold">${[...WCATS,['Tutte','book']].map(([c,ic])=>{const n=c==='Tutte'?wrs().length:wrs().filter(r=>r.cat===c).length;
+ return`<button class="w s wt fd" data-a="wcat" data-v="${esc(c)}" type="button"><span class="ri">${ico(ic)}</span>${n?`<span class="bd">${n}</span>`:''}<span class="wb"><b>${esc(c)}</b><small>${n?n+(n===1?' ricetta':' ricette'):'Vuota'}</small></span></button>`}).join('')}</div>`;
+V.ricettario={
+ head:()=>`<div class="hd"><div><div class="sub" style="margin:0 0 4px">Ricettario di lavoro</div><h1>${esc(st.wcat==='Tutte'?'Tutte le ricette':st.wcat)}</h1></div><button class="btn rd" data-a="wr-new" type="button">Nuova ricetta</button></div>
+ <form class="add" data-f="noop" role="search"><input id="wr-q" placeholder="Cerca per nome o ingrediente…" autocomplete="off" value="${esc(st.wq)}"></form>`,
+ body(){const q=st.wq.toLowerCase();const chips=`<div class="chips">${['Tutte',...WCATS.map(x=>x[0])].map(c=>chip(st.wcat===c,'wcat-chip',c,c)).join('')}</div>`;
+  const rs=wrs().filter(r=>(st.wcat==='Tutte'||r.cat===st.wcat)&&(!q||r.name.toLowerCase().includes(q)||(r.ing||[]).some(l=>l.toLowerCase().includes(q)))).sort((a,b)=>a.name.localeCompare(b.name));
+  if(!rs.length)return chips+empty(q?'Nessuna ricetta trovata':'Cartella vuota',q?'Prova con un altro nome o ingrediente.':'Aggiungi la prima ricetta: ingredienti, resa, procedimento e servizio.',q?'':`<button class="btn" data-a="wr-new" type="button">Nuova ricetta</button>`);
+  return chips+`<div class="cards">${rs.map(r=>`<button class="card" data-a="wr-open" data-id="${esc(r.id)}" type="button"><span class="tag" style="align-self:flex-start">${esc(r.cat)}</span><b>${esc(r.name)}</b><span class="m">Resa ${esc(yTxt(r.yq,r.yu))} · ${(r.ing||[]).length} ingredienti</span></button>`).join('')}</div>`}
+};
+/* scheda ricetta */
+let wv={id:null,yq:1};
+function wrView(){const r=S.wrecipes[wv.id];if(!r){closeM();return}const f=wv.yq/(Number(r.yq)||1);const step=r.yu==='porzioni'||r.yu==='pezzi'?1:(Number(r.yq)>=5?1:.5);
+ $('#wv-body').innerHTML=`<div class="yr"><span class="k">Resa</span><button class="btn g s" data-a="wy" data-v="${-step}" type="button" aria-label="Meno">−</button><input id="wy-in" inputmode="decimal" value="${esc(fqk(wv.yq))}" aria-label="Resa"><span class="yu">${esc(r.yu)}</span><button class="btn g s" data-a="wy" data-v="${step}" type="button" aria-label="Più">+</button>${f!==1?`<button class="btn g s" data-a="wy-reset" type="button">Originale</button>`:''}</div>
+ <h3>Ingredienti</h3><ul class="ing">${(r.ing||[]).map(l=>{const x=wIng(l,f);return`<li>${x.qt?`<b>${esc(x.qt)}</b> `:''}${esc(x.n)}</li>`}).join('')}</ul>
+ ${(r.steps||[]).length?`<h3>Procedimento</h3><ol class="st">${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol>`:''}
+ ${r.serv?`<h3>Servizio</h3><div class="srv">${r.serv.split('\n').filter(Boolean).map(s=>`<p>${esc(s)}</p>`).join('')}</div>`:''}`}
+function openWR(id){const r=S.wrecipes[id];if(!r)return;wv={id,yq:Number(r.yq)||1};
+ openM(`<span class="tag">${esc(r.cat)}</span><h2 style="margin-top:8px">${esc(r.name)}</h2>
+ <div class="row" style="margin-top:14px"><button class="btn g s" data-a="wr-edit" type="button">Modifica</button><button class="btn g s" data-a="wr-copy" type="button">Copia testo</button><button class="btn g s" data-a="wr-del" type="button">Elimina</button></div>
+ <div id="wv-body"></div>`,wrView);wrView();
+ $('#md').addEventListener('change',e=>{if(e.target.id==='wy-in'){const v=parseFloat(e.target.value.replace(',','.'));if(v>0){wv.yq=v;wrView()}}})}
+function editWR(id){const r=id?S.wrecipes[id]:{cat:st.wcat!=='Tutte'?st.wcat:'Primi',yq:4,yu:'porzioni'};
+ openM(`<h2>${id?'Modifica ricetta':'Nuova ricetta'}</h2><form data-f="wr-save" data-id="${esc(id||'')}">
+ <label>Nome<input id="wf-name" required value="${esc(r.name||'')}" placeholder="es. Fondo bruno di vitello"></label>
+ <label>Cartella<select id="wf-cat">${WCATS.map(([c])=>`<option${c===r.cat?' selected':''}>${esc(c)}</option>`).join('')}</select></label>
+ <label>Resa: per quanto è questa ricetta</label><div class="row"><input id="wf-yq" inputmode="decimal" value="${esc(String(r.yq).replace('.',','))}" style="flex:0 1 110px"><select id="wf-yu">${YU.map(u=>`<option${u===r.yu?' selected':''}>${u}</option>`).join('')}</select></div>
+ <label>Ingredienti, uno per riga</label><textarea id="wf-ing" rows="8" placeholder="3 kg ossa di vitello&#10;500 g carote&#10;300 g sedano&#10;5 l acqua&#10;sale q.b.">${esc((r.ing||[]).join('\n'))}</textarea>
+ <div class="hint">Scrivi prima quantità e unità (g, kg, ml, l, pz…): così si ricalcolano quando cambi la resa.</div>
+ <label>Procedimento, un passaggio per riga</label><textarea id="wf-steps" rows="7">${esc((r.steps||[]).join('\n'))}</textarea>
+ <label>Servizio</label><textarea id="wf-serv" rows="4" placeholder="Impiattamento, temperatura, guarnizione, conservazione…">${esc(r.serv||'')}</textarea>
+ <div class="row" style="margin-top:16px"><button class="btn">Salva</button><button class="btn g" data-a="close" type="button">Annulla</button></div></form>`)}
+function wrText(r,yq){const f=yq/(Number(r.yq)||1);
+ return `${r.name}\n${r.cat} · Resa ${yTxt(yq,r.yu)}\n\nINGREDIENTI\n${(r.ing||[]).map(l=>{const x=wIng(l,f);return'- '+(x.qt?x.qt+' ':'')+x.n}).join('\n')}${(r.steps||[]).length?`\n\nPROCEDIMENTO\n${r.steps.map((s,i)=>`${i+1}. ${s}`).join('\n')}`:''}${r.serv?`\n\nSERVIZIO\n${r.serv}`:''}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;
+ if(a==='wcat'){st.wcat=b.dataset.v;st.wq='';if(cur==='ricettario'){headFor=null;render()}else location.hash='ricettario'}
+ else if(a==='wcat-chip'){st.wcat=b.dataset.v;headFor=null;render()}
+ else if(a==='wr-new')editWR(null);
+ else if(a==='wr-open')openWR(b.dataset.id);
+ else if(a==='wr-edit')editWR(wv.id);
+ else if(a==='wr-del'){const i=wv.id;closeM();del('wrecipes',i)}
+ else if(a==='wy'){wv.yq=Math.max(Number(b.dataset.v)>=1?1:.5,Math.round((wv.yq+Number(b.dataset.v))*100)/100);wrView()}
+ else if(a==='wy-reset'){wv.yq=Number(S.wrecipes[wv.id]?.yq)||1;wrView()}
+ else if(a==='wr-copy'){const r=S.wrecipes[wv.id];if(!r)return;const t=wrText(r,wv.yq);navigator.clipboard.writeText(t).then(()=>toast('Ricetta copiata'),()=>{$('#wv-body').insertAdjacentHTML('afterbegin',`<textarea rows="8" readonly style="margin-top:12px">${esc(t)}</textarea>`)})}
+});
+document.addEventListener('input',e=>{if(e.target.id==='wr-q'){st.wq=e.target.value;render()}});
+document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f="wr-save"]');if(!f)return;e.preventDefault();const v=id=>$('#'+id)?.value.trim()||'';
+ const id=f.dataset.id||nid();const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);const name=v('wf-name');if(!name)return;
+ const r={...(S.wrecipes[id]||{}),name,cat:$('#wf-cat').value,yq:Math.max(.01,parseFloat(v('wf-yq').replace(',','.'))||1),yu:$('#wf-yu').value,ing:lines($('#wf-ing').value),steps:lines($('#wf-steps').value),serv:$('#wf-serv').value.trim()};
+ put('wrecipes',id,r);openWR(id);toast('Ricetta salvata')});
+
 /* ---------- render ---------- */
 let rq=0;
 function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;
- const v=V[cur];if(headFor!==cur){$('#head').innerHTML=(SUBS.includes(cur)?'<a class="back" href="#casa">‹&nbsp; Casa</a>':'')+v.head();headFor=cur}
+ const v=V[cur];if(headFor!==cur){$('#head').innerHTML=(cur==='ricettario'?'<a class="back" href="#lavoro">‹&nbsp; Lavoro</a>':SUBS.includes(cur)?'<a class="back" href="#casa">‹&nbsp; Casa</a>':'')+v.head();headFor=cur}
  $('#body').innerHTML=v.body();
  if(modal.refresh)modal.refresh()})}
-function route(){const h=location.hash.slice(1);cur=V[h]?h:'casa';headFor=null;const top=SUBS.includes(cur)?'casa':cur;
+function route(){const h=location.hash.slice(1);cur=V[h]?h:'casa';headFor=null;const top=cur==='ricettario'?'lavoro':SUBS.includes(cur)?'casa':cur;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===top));const mn=document.querySelector('main');mn.classList.remove('enter');void mn.offsetWidth;mn.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>mn.classList.remove('enter'),900);render();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
 
