@@ -364,9 +364,6 @@ V.casa={
  <form class="add" data-f="quick"><select id="q-type" aria-label="Tipo"><option value="todo">Impegno</option><option value="shop">Spesa</option></select><input id="q-text" placeholder="Aggiungi al volo…" autocomplete="off"><button class="btn">Aggiungi</button></form>`,
  body(){const t=today();const rows=[];
   agFor(t).forEach(e=>rows.push(agRow(e)));
-  const m=S.menu[t]||{};
-  ['lunch','dinner'].forEach(k=>{const tx=mealTxt(m[k]);const rid=m[k]?.rid&&S.recipes[m[k].rid]?m[k].rid:'';
-   rows.push(`<div class="li"><span class="tag">${k==='lunch'?'Pranzo':'Cena'}</span><span class="t">${tx?esc(tx):'<span class="m">da decidere</span>'}</span><button class="btn g s" data-a="${rid?'rec-open':'menu-cell'}" data-id="${esc(rid)}" data-day="${t}" data-meal="${k}" type="button">${rid?'Ricetta':tx?'Cambia':'Scegli'}</button></div>`)});
   list('todos').filter(x=>!x.done&&x.area!=='Lavoro'&&x.due&&x.due<=t).sort((a,b)=>(a.due+(a.time||'')).localeCompare(b.due+(b.time||''))).forEach(x=>{const[w,l]=when(x.due);
    rows.push(`<div class="li">${ck(false,'todo-toggle',x.id)}<span class="t">${esc(x.text)}</span><span class="tag ${w}">${x.time&&x.due===t?esc(x.time):l}</span></div>`)});
   list('chores').filter(c=>choreDue(c)<=t).forEach(c=>{const late=choreDue(c)<t;
@@ -380,8 +377,8 @@ V.casa={
   const sh=list('shop').filter(i=>!i.done).length,open=list('todos').filter(x=>!x.done&&x.area!=='Lavoro').length;
   const due=list('chores').filter(c=>choreDue(c)<=t).length,mon=list('expenses').filter(x=>(x.date||'').startsWith(t.slice(0,7))).reduce((a,x)=>a+(Number(x.amount)||0),0);
   const nd=list('docs').filter(d=>d.exp&&diff(d.exp,t)<=30).length,pe=list('pantry').filter(x=>x.exp&&diff(x.exp,t)<=3).length;
-  const tiles=[['spesa','Spesa',sh?`${sh} da prendere`:'Lista vuota'],['menu','Menu',mealTxt((S.menu[t]||{}).dinner)?'Cena: '+mealTxt(S.menu[t].dinner):'Settimana'],['ricette','Ricette',`${list('recipes').length} ricette`],['dispensa','Dispensa',pe?`${pe} in scadenza`:`${list('pantry').length} cose`],['faccende','Faccende',due?`${due} da fare`:'Tutto in ordine'],['conti','Conti',eur(mon)+' questo mese'],['scadenze','Scadenze',nd?`${nd} entro 30 giorni`:'Nessuna vicina'],['impegni','Impegni',open?`${open} aperti`:'Niente da fare']];
-  return`<section class="pn"><h2>Oggi</h2>${rows.join('')}</section>
+  const tiles=[['spesa','Spesa',sh?`${sh} da prendere`:'Lista vuota'],['menu','Menu','Settimana'],['ricette','Ricette',`${list('recipes').length} ricette`],['dispensa','Dispensa',pe?`${pe} in scadenza`:`${list('pantry').length} cose`],['faccende','Faccende',due?`${due} da fare`:'Tutto in ordine'],['conti','Conti',eur(mon)+' questo mese'],['scadenze','Scadenze',nd?`${nd} entro 30 giorni`:'Nessuna vicina'],['impegni','Impegni',open?`${open} aperti`:'Niente da fare']];
+  return`<section class="pn"><h2>Oggi</h2>${rows.join('')||'<div class="sub">Niente da fare oggi.</div>'}</section>
   <div class="tiles">${tiles.map(([h,n,s])=>`<a class="tile" href="#${h}"><b>${n}</b><span>${esc(s)}</span></a>`).join('')}</div>`}
 };
 
