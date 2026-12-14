@@ -385,6 +385,8 @@ div.w:active{transform:none}a.w:active{transform:scale(.96)}
 .rem2 .rm:active .ck{border-color:var(--red)}
 .rem2 .ip{display:inline-flex;vertical-align:-2px;color:var(--mut)}.rem2 .ip svg{width:14px;height:14px}
 .rem2 .sync{border:0;border-radius:14px;padding:6px 10px;font:inherit;font-size:12px;font-weight:600;background:light-dark(#f2f2f1,#2a2a2a);color:var(--mut);cursor:pointer;touch-action:manipulation}.rem2 .sync.on{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.rem2 .pull{width:30px;height:30px;border-radius:50%;border:0;background:light-dark(#f2f2f1,#2a2a2a);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;touch-action:manipulation;padding:0}
+.rem2 .pullb{display:block;width:100%;margin:10px 0 2px;border:0;border-radius:16px;background:var(--red);color:#fff;padding:12px 14px;font:inherit;font-size:15px;text-align:left;cursor:pointer;touch-action:manipulation;animation:glow 1.6s ease-in-out infinite}.rem2 .pullb small{display:block;opacity:.85;font-size:12px;margin-top:2px}
 .mem{display:flex;flex-wrap:wrap;gap:6px}.sug h2 .k{color:var(--red)}
 .mem .chip{background:var(--soft)}
 .pn h2 .k{font-size:12px;margin-left:6px}
@@ -616,7 +618,7 @@ function parseAgenda(txt){const out=[];for(const l of String(txt).split(/\r?\n/)
 const agRow=e=>`<div class="li"><span class="tag">${e.t?esc(e.t):'Tutto il giorno'}</span><span class="t">${esc(e.title)}${e.loc?`<br><span class="m">${esc(e.loc)}</span>`:''}</span></div>`;
 
 /* ---------- invio a Promemoria e Calendario (Comandi) ---------- */
-const SC={rem:'Casa Promemoria',cal:'Casa Calendario',ag:'Casa Agenda'};
+const SC={rem:'Casa Promemoria',cal:'Casa Calendario',ag:'Casa Agenda',done:'Casa Fatto',sync:'Casa Aggiorna'};
 const runSC=(name,text)=>{const u='shortcuts://run-shortcut?name='+encodeURIComponent(name)+(text!=null?'&input=text&text='+encodeURIComponent(text):'');if(window.__scHook)window.__scHook(u);else location.href=u};
 function itemFor(c,x){if(c==='todos')return{titolo:x.text,data:x.due||today(),ora:x.time||'',lista:x.area==='Lavoro'?'Lavoro':'Casa'};
  if(c==='bills')return{titolo:`Pagare ${x.name}${x.amount?' ('+eur(x.amount)+')':''}`,data:x.due||today(),ora:'',lista:'Casa'};
@@ -737,6 +739,12 @@ function parseWhen(txt){let t=' '+txt.trim()+' ',due='',time='';const T=today();
  t=t.replace(/\s+/g,' ').trim().replace(/\s+(alle|ore|il|per)$/i,'');
  return{text:t||txt.trim(),due,time}}
 window.__t={today:()=>today(),addD:(a,b)=>addD(a,b),diff:(a,b)=>diff(a,b),parseWhen:x=>parseWhen(x),put:(a,b,c)=>put(a,b,c)};
+const pullWaiting=()=>Date.now()-(+localStorage.getItem('casa.pullAt')||0)<6e5;
+const normT=t=>String(t||'').toLowerCase().replace(/^[\s\-•*–\d.)]+/,'').replace(/\s+/g,' ').trim();
+function applyDone(txt){const set=new Set(String(txt||'').split(/\r?\n|;/).map(normT).filter(Boolean));let n=0;
+ for(const x of list('todos'))if(!x.done&&set.has(normT(x.text))){put('todos',x.id,{...x,done:true,doneAt:Date.now()});n++}
+ localStorage.removeItem('casa.pullAt');render();toast(n?`${n} ${n===1?'promemoria spuntato':'promemoria spuntati'} da iPhone`:'Niente di nuovo da iPhone');return n}
+window.__t2={applyDone:t=>applyDone(t),pullWaiting:()=>pullWaiting()};
 const remSync=()=>localStorage.getItem('casa.remSync')!=='0';
 function toIphone(x){/* data e ora per il promemoria di iPhone */let d=x.due||today(),o=x.time;
  if(!o){const now=new Date();if(d===today()&&now.getHours()>=9){now.setHours(now.getHours()+1,0,0,0);if(key(now)!==d){d=key(now)}o=pad(now.getHours())+':00'}}
@@ -747,8 +755,8 @@ function remBento(){const t=today(),r=[];
  r.sort((a,b)=>a.s.localeCompare(b.s));
  const fatti=list('todos').filter(x=>x.done&&x.area!=='Lavoro'&&x.doneAt&&Date.now()-x.doneAt<864e5).length;
  const max=st.remAll?999:8;
- return`<div class="w l2 wt rem2"><div class="wr"><b class="lg">Promemoria</b><span style="display:flex;gap:8px;align-items:center"><button class="sync${remSync()?' on':''}" data-a="rem-sync" type="button">${remSync()?'Anche su iPhone ✓':'Solo nell\'app'}</button><span class="bd">${r.length}</span></span></div>
- <form class="ra" data-f="rem-add"><input id="ra-text" placeholder="es. Chiamare Marco domani alle 18" autocomplete="off" enterkeyhint="done"><button class="btn" aria-label="Aggiungi">+</button></form>
+ return`<div class="w l2 wt rem2"><div class="wr"><b class="lg">Promemoria</b><span style="display:flex;gap:8px;align-items:center"><button class="sync${remSync()?' on':''}" data-a="rem-sync" type="button">${remSync()?'Anche su iPhone ✓':'Solo nell\'app'}</button>${remSync()?'<button class="pull" data-a="rem-pull" type="button" aria-label="Prendi le spunte da iPhone">↻</button>':''}<span class="bd">${r.length}</span></span></div>
+ ${pullWaiting()?'<button class="pullb" data-a="rem-paste" type="button"><b>Tocca qui</b> per spuntare quelli fatti su iPhone<small>poi tocca «Paste» / «Incolla»</small></button>':''}<form class="ra" data-f="rem-add"><input id="ra-text" placeholder="es. Chiamare Marco domani alle 18" autocomplete="off" enterkeyhint="done"><button class="btn" aria-label="Aggiungi">+</button></form>
  ${r.length?r.slice(0,max).map(x=>x.h).join(''):'<div class="k" style="padding:10px 0 2px">Niente da fare. Scrivi qui sopra per aggiungere.</div>'}
  ${r.length>8?`<button class="k more" data-a="rem-all" type="button">${st.remAll?'Mostra meno':'Mostra tutti ('+r.length+')'}</button>`:''}${fatti?`<a class="k more" href="#impegni">${fatti} fatt${fatti===1?'o':'i'} oggi ›</a>`:''}</div>`}
 
@@ -788,8 +796,8 @@ function openSettings(){const n=COLS.reduce((a,c)=>a+list(c).length,0);
  openM(`<h2>Impostazioni</h2>
  <h3>Backup</h3><p class="sub">I dati restano solo su questo iPhone. Salva un backup ogni tanto in File o iCloud Drive. ${lastBk()?'Ultimo backup: '+new Date(lastBk()).toLocaleDateString('it-IT',{day:'numeric',month:'long',year:'numeric'})+'.':'Non hai ancora fatto un backup.'} Ogni 7 giorni te lo ricordo nei Promemoria.</p>
  <div class="row" style="margin-top:10px"><button class="btn" data-a="bk-export" type="button">Salva backup (${n} elementi)</button><label class="btn g" style="display:inline-flex;align-items:center;margin:0;font-size:16px">Ripristina da file<input id="bk-file" type="file" accept=".json,application/json" hidden></label></div>
- <h3>Promemoria e Calendario</h3><p class="sub">L'app parla con l'iPhone attraverso due Comandi, creati nell'app Shortcuts con questi nomi esatti:</p>
- <ul class="ing" style="columns:1"><li><b>${SC.rem}</b>: crea un promemoria</li><li><b>${SC.cal}</b>: crea un evento nel calendario</li></ul>
+ <h3>Promemoria e Calendario</h3><p class="sub">L'app parla con l'iPhone attraverso questi Comandi, creati nell'app Shortcuts con questi nomi esatti:</p>
+ <ul class="ing" style="columns:1"><li><b>${SC.rem}</b>: crea un promemoria</li><li><b>${SC.cal}</b>: crea un evento nel calendario</li><li><b>${SC.done}</b>: spunta su iPhone quello che spunti nell'app</li><li><b>${SC.sync}</b>: copia i promemoria fatti su iPhone, così l'app li spunta (tasto ↻)</li></ul>
  <p class="hint" style="margin-top:8px">Ognuno riceve dall'app un dizionario con: titolo, quando (aaaa-mm-gg hh:mm), fine, lista, tuttoIlGiorno.</p>
  <div class="row" style="margin-top:10px"><button class="btn g s" data-a="sc-test" data-k="rem" type="button">Prova Promemoria</button><button class="btn g s" data-a="sc-test" data-k="cal" type="button">Prova Calendario</button></div>`);
  $('#bk-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const data=d.data||d;let k=0;
@@ -911,6 +919,7 @@ function render(){if(rq)return;rq=requestAnimationFrame(()=>{rq=0;
 function route(){const h=location.hash.slice(1);cur=V[h]&&h!=='conti'?h:'casa';headFor=null;const top=cur==='ricettario'?'lavoro':SUBS.includes(cur)?'casa':cur;
  document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===top));const mn=document.querySelector('main');mn.classList.remove('enter');void mn.offsetWidth;mn.classList.add('enter');clearTimeout(route.t);route.t=setTimeout(()=>mn.classList.remove('enter'),900);render();window.scrollTo(0,0)}
 addEventListener('hashchange',route);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)render()});
 
 /* ---------- modale ---------- */
 const modal={refresh:null};
@@ -981,10 +990,14 @@ const SEED_C=[['Lavatrice',3,'Bagno'],['Cambiare lenzuola',7,'Camera'],['Pulire 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,v=b.dataset.v;
  switch(a){
  case'close':closeM();break;
- case'rem-tick':{const x=S.todos[id];if(!x||b.classList.contains('gone'))break;b.classList.add('gone');b.querySelector('.ck')?.classList.add('on');setTimeout(()=>{put('todos',id,{...x,done:true,doneAt:Date.now()});toast('Fatto: '+x.text,()=>put('todos',id,{...x,done:false,doneAt:null}))},480);break}
+ case'rem-tick':{const x=S.todos[id];if(!x||b.classList.contains('gone'))break;b.classList.add('gone');b.querySelector('.ck')?.classList.add('on');setTimeout(()=>{put('todos',id,{...x,done:true,doneAt:Date.now()});toast('Fatto: '+x.text,()=>put('todos',id,{...x,done:false,doneAt:null}));if(remSync()&&x.sent?.rem)runSC(SC.done,x.text)},480);break}
+ case'rem-pull':localStorage.setItem('casa.pullAt',String(Date.now()));render();runSC(SC.sync);break;
+ case'rem-paste':{(async()=>{let t='';try{t=await navigator.clipboard.readText()}catch(e){}
+  if(t)applyDone(t);else openM(`<h2>Spunte da iPhone</h2><p class="sub">Non riesco a leggere gli appunti. Tieni premuto qui sotto, scegli «Paste» / «Incolla», poi Applica.</p><textarea id="pull-txt" rows="5" style="margin-top:12px"></textarea><div class="row" style="margin-top:12px"><button class="btn" data-a="pull-apply" type="button">Applica</button></div>`)})();break}
+ case'pull-apply':{const t=$('#pull-txt')?.value||'';closeM();applyDone(t);break}
  case'rem-sync':{const on=!remSync();localStorage.setItem('casa.remSync',on?'1':'0');render();toast(on?'I nuovi promemoria vanno anche su iPhone':'I nuovi promemoria restano solo nell\'app');break}
  case'rem-all':st.remAll=!st.remAll;render();break;
- case'todo-toggle':{const x=S.todos[id];if(x)put('todos',id,{...x,done:!x.done,doneAt:x.done?null:Date.now()});break}
+ case'todo-toggle':{const x=S.todos[id];if(x){put('todos',id,{...x,done:!x.done,doneAt:x.done?null:Date.now()});if(!x.done&&remSync()&&x.sent?.rem)setTimeout(()=>runSC(SC.done,x.text),350)}break}
  case'todo-del':del('todos',id);break;
  case'tarea':st.tarea=v;render();break;
  case'shop-toggle':{const x=S.shop[id];if(x)put('shop',id,{...x,done:!x.done});break}
