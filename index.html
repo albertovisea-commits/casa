@@ -375,6 +375,10 @@ nav#nav a.on{background:var(--red);color:#fff}
 .yu{font-weight:700}
 .srv p{margin:6px 0}
 .ing li b{color:var(--red)}
+.rem2 .ra{display:flex;gap:8px;margin:10px 0 4px}.rem2 .ra input{flex:1;min-width:0;height:44px;border-radius:22px;border:0;background:light-dark(#f2f2f1,#242424);padding:0 16px;font:inherit;color:var(--ink)}.rem2 .ra .btn{width:44px;height:44px;border-radius:50%;padding:0;background:var(--red);color:#fff;font-size:22px;flex:none}
+.rem2 .li.rm{padding:11px 0}.rem2 .m.red{color:var(--red);font-weight:600}.rem2 .rm .ck{width:28px;height:28px;border-radius:50%}.rem2 .rm .t{flex:1}
+.rem2 .li.gone{transition:opacity .4s .15s,transform .4s .15s}.rem2 .li.gone .t{text-decoration:line-through;color:var(--mut)}.rem2 .li.gone{opacity:0;transform:translateX(18px)}
+.rem2 .more{display:block;background:none;border:0;padding:10px 0 0;font:inherit;font-size:13px;cursor:pointer;text-align:left}
 .mem{display:flex;flex-wrap:wrap;gap:6px}.sug h2 .k{color:var(--red)}
 .mem .chip{background:var(--soft)}
 .pn h2 .k{font-size:12px;margin-left:6px}
@@ -696,8 +700,8 @@ function bento(){const t=today(),mk=t.slice(0,7);
  W.push(`<a class="w s wk" href="#impegni"><small class="k">${nx?'In arrivo'+(nx.tm||diff(nx.d,t)>1?' · '+esc(untilTxt(nx.d,nx.tm)):''):'In arrivo'}</small><b class="xl">${nx?esc(nx.tm||(nx.d===t?'Oggi':nx.d===addD(t,1)?'Domani':short(nx.d))):'—'}</b><span class="wb"><b>${nx?esc(nx.v):'Niente in arrivo'}</b><small>${nx?esc(nx.s):'Tutto tranquillo'}</small></span></a>`);
  W.push(`<div class="w l wt"><div class="wr"><b class="lg">Oggi · Casa</b><span class="cc"><b>${totToday}</b><small>cose</small></span></div><div class="st4">
   <a href="#impegni"><small>Impegni</small><b>${imp}</b></a><a href="#faccende"><small>Faccende</small><b>${facDue}</b></a><a href="#spesa"><small>Spesa</small><b>${spe}</b></a></div></div>`);
- W.push(calBig());
  W.push(remBento());
+ W.push(calBig());
  const fp=facDone+facDue?facDone/(facDone+facDue):1;
  W.push(`<a class="w s wk" href="#faccende"><small class="k">Faccende</small><b class="mdm">${facDue?facDue+' da fare':'Tutto fatto'}</b><small class="k">${facDone} fatte oggi</small><span class="rgp">${ring(fp,54,6,'var(--red)','#2c2c2c')}</span></a>`);
  W.push(`<a class="w s wk" href="#scadenze"><small class="k"><span class="red">●</span> ${nd&&ndn<=30?'Scadenza vicina':'Scadenze'}</small><span class="wb"><b>${nd?esc(nd.name):'Nessuna'}</b><small>${nd?(ndn<0?'Scaduto':ndn===0?'Scade oggi':`tra ${ndn} giorni`):'Aggiungi documenti'}</small></span><span class="pb"><i style="width:${nd?Math.max(6,Math.min(100,100-ndn/60*100)):0}%"></i></span></a>`);
@@ -712,12 +716,16 @@ function calBig(){const t=today();const[y,m]=st.calM.split('-').map(Number);cons
  return`<div class="w b wk cal2"><div class="wr"><b class="lg">Calendario</b><span class="mp"><button data-a="cal-m" data-v="-1" type="button" aria-label="Mese precedente">‹</button>${MON[m-1].replace(/^./,x=>x.toUpperCase())} ${y}<button data-a="cal-m" data-v="1" type="button" aria-label="Mese successivo">›</button></span></div>
  <div class="cg">${['L','M','M','G','V','S','D'].map(x=>`<span class="wd2">${x}</span>`).join('')}${c}</div>
  <div class="cdl2"><small class="k">${st.calSel===t?'Oggi':esc(fmtDay(st.calSel))}</small>${it.length?it.slice(0,4).map(x=>`<div class="ev2"><b>${x.t?esc(x.t):'·'}</b><span>${esc(x.txt)}</span></div>`).join(''):'<div class="ev2"><span class="k">Niente in programma</span></div>'}</div></div>`}
-function remBento(){const t=today(),lim=addD(t,7);const r=[];
- list('todos').filter(x=>!x.done&&(!x.due||x.due<=lim)).forEach(x=>r.push({s:(x.due||'9999')+(x.time||''),h:`<div class="li">${ck(false,'todo-toggle',x.id)}<span class="t">${esc(x.text)}</span><span class="m">${x.due?esc(x.due===t&&x.time?x.time:when(x.due)[1]):''}${x.area==='Lavoro'?' · Lavoro':''}</span></div>`}));
- list('chores').filter(c=>choreDue(c)<=t).forEach(c=>r.push({s:choreDue(c),h:`<div class="li">${ck(false,'chore-done',c.id)}<span class="t">${esc(c.name)}</span>${choreDue(c)<t?'<span class="m red">In ritardo</span>':'<span class="m">Oggi</span>'}</div>`}));
- {const n=COLS.reduce((a,c)=>a+list(c).length,0),lb=lastBk();if(n&&Date.now()-lb>7*864e5)r.push({s:'0',h:`<div class="li"><button class="ck" data-a="bk-export" type="button" aria-label="Fai il backup"></button><span class="t">Fare il backup</span><span class="m red">${lb?'ultimo '+Math.floor((Date.now()-lb)/864e5)+' giorni fa':'mai fatto'}</span></div>`})}
+function remBento(){const t=today(),r=[];
+ list('todos').filter(x=>!x.done&&x.area!=='Lavoro').forEach(x=>{const[w,l]=x.due?when(x.due):['',''];r.push({s:(x.due||'9999')+(x.time||''),h:`<div class="li rm">${ck(false,'rem-tick',x.id)}<span class="t">${esc(x.text)}</span>${x.due?`<span class="m${x.due<t?' red':''}">${esc(x.due===t&&x.time?x.time:l)}${x.due!==t&&x.time?' · '+esc(x.time):''}</span>`:''}</div>`})});
+ {const n=COLS.reduce((a,c)=>a+list(c).length,0),lb=lastBk();if(n&&Date.now()-lb>7*864e5)r.push({s:'0',h:`<div class="li rm"><button class="ck" data-a="bk-export" type="button" aria-label="Fai il backup"></button><span class="t">Fare il backup</span><span class="m red">${lb?'ultimo '+Math.floor((Date.now()-lb)/864e5)+' giorni fa':'mai fatto'}</span></div>`})}
  r.sort((a,b)=>a.s.localeCompare(b.s));
- return`<div class="w l2 wt rem2"><div class="wr"><b class="lg">Promemoria</b><span class="bd">${r.length}</span></div>${r.length?r.slice(0,5).map(x=>x.h).join(''):'<div class="k" style="padding:8px 0">Niente da fare.</div>'}${r.length>5?`<a class="k" href="#impegni" style="display:block;padding-top:6px">Altri ${r.length-5} ›</a>`:''}</div>`}
+ const fatti=list('todos').filter(x=>x.done&&x.area!=='Lavoro'&&x.doneAt&&Date.now()-x.doneAt<864e5).length;
+ const max=st.remAll?999:8;
+ return`<div class="w l2 wt rem2"><div class="wr"><b class="lg">Promemoria</b><span class="bd">${r.length}</span></div>
+ <form class="ra" data-f="rem-add"><input id="ra-text" placeholder="Nuovo promemoria…" autocomplete="off" enterkeyhint="done"><button class="btn" aria-label="Aggiungi">+</button></form>
+ ${r.length?r.slice(0,max).map(x=>x.h).join(''):'<div class="k" style="padding:10px 0 2px">Niente da fare. Scrivi qui sopra per aggiungere.</div>'}
+ ${r.length>8?`<button class="k more" data-a="rem-all" type="button">${st.remAll?'Mostra meno':'Mostra tutti ('+r.length+')'}</button>`:''}${fatti?`<a class="k more" href="#impegni">${fatti} fatt${fatti===1?'o':'i'} oggi ›</a>`:''}</div>`}
 
 V.casa={
  head:()=>`<div class="hd" style="margin-bottom:6px"><div><div class="sub" style="margin:0 0 4px">${esc(DT())}</div><h1>${hello()}</h1></div></div>
@@ -948,6 +956,8 @@ const SEED_C=[['Lavatrice',3,'Bagno'],['Cambiare lenzuola',7,'Camera'],['Pulire 
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,id=b.dataset.id,v=b.dataset.v;
  switch(a){
  case'close':closeM();break;
+ case'rem-tick':{const x=S.todos[id];if(!x||b.classList.contains('on'))break;b.classList.add('on');b.closest('.li')?.classList.add('gone');setTimeout(()=>{put('todos',id,{...x,done:true,doneAt:Date.now()});toast('Fatto: '+x.text,()=>put('todos',id,{...x,done:false,doneAt:null}))},520);break}
+ case'rem-all':st.remAll=!st.remAll;render();break;
  case'todo-toggle':{const x=S.todos[id];if(x)put('todos',id,{...x,done:!x.done,doneAt:x.done?null:Date.now()});break}
  case'todo-del':del('todos',id);break;
  case'tarea':st.tarea=v;render();break;
@@ -1007,6 +1017,7 @@ document.addEventListener('submit',e=>{const f=e.target.closest('form[data-f]');
  switch(t){
  case'quick':{const x=v('q-text');if(!x)return;if($('#q-type').value==='shop'){x.split(',').forEach(s=>{const p=pIng(s);addShop(p.n,p.q!=null?fq(p.q)+(p.u?' '+p.u:''):'')});toast('Aggiunto alla spesa')}else{put('todos',nid(),{text:x,due:today(),area:'Casa',done:false,at:Date.now()});toast('Aggiunto agli impegni di oggi')}$('#q-text').value='';break}
  case'shop-add':{const x=v('s-text');if(!x)return;x.split(',').forEach(s=>{const p=pIng(s);addShop(p.n,p.q!=null?fq(p.q)+(p.u?' '+p.u:''):'')});$('#s-text').value='';$('#s-text').focus();break}
+ case'rem-add':{const x=v('ra-text');if(!x)return;put('todos',nid(),{text:x,due:'',time:'',area:'Casa',done:false,at:Date.now()});setTimeout(()=>$('#ra-text')?.focus(),30);break}
  case'todo-add':{const x=v('t-text');if(!x)return;put('todos',nid(),{text:x,due:v('t-date')||(v('t-time')?today():''),time:v('t-time'),area:f.dataset.area||'Casa',done:false,at:Date.now()});$('#t-text').value='';$('#t-date').value='';$('#t-time').value='';$('#t-text').focus();break}
  case'rec-save':{const id=f.dataset.id||nid();const lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean);
   const r={...(S.recipes[id]||{}),name:v('rf-name'),cat:v('rf-cat'),time:Number(v('rf-time'))||'',serv:Math.max(1,Number(v('rf-serv'))||4),ing:lines($('#rf-ing').value),steps:lines($('#rf-steps').value),notes:v('rf-notes')};
