@@ -664,7 +664,7 @@ const DT=()=>fmtDay(today()).replace(/^./,c=>c.toUpperCase());
 st.calSel=today();st.calM=today().slice(0,7);
 function itemsOn(k){const t=today(),o=[];
  agFor(k).forEach(e=>o.push({t:e.t,txt:e.title,k:'Calendario'}));
- list('todos').filter(x=>!x.done&&x.due===k&&x.area!=='Lavoro').forEach(x=>o.push({t:x.time||'',txt:x.text,k:x.area==='Lavoro'?'Lavoro':'Impegno'}));
+ list('todos').filter(x=>!x.done&&x.due===k).forEach(x=>o.push({t:x.time||'',txt:x.text,k:x.area==='Lavoro'?'Lavoro':'Impegno'}));
  list('docs').filter(d=>d.exp===k).forEach(d=>o.push({t:'',txt:`Scade ${d.name}`,k:'Scadenza'}));
  list('chores').filter(c=>{const d=choreDue(c);return d===k||(k===t&&d<t)}).forEach(c=>o.push({t:'',txt:c.name,k:'Casa'}));
  return o.sort((a,b)=>(a.t||'99').localeCompare(b.t||'99'))}
@@ -698,7 +698,7 @@ function bento(){const t=today(),mk=t.slice(0,7);
  const spe=list('shop').filter(i=>!i.done).length,pag=list('bills').filter(b=>b.due&&diff(b.due,t)<=7).length;
  const totToday=imp+facDue;
  /* prossima cosa */
- const nx=[...list('todos').filter(x=>!x.done&&x.due&&x.area!=='Lavoro').map(x=>({d:x.due,tm:x.time||'',v:x.text,s:x.area==='Lavoro'?'Lavoro':'Impegno'})),
+ const nx=[...list('todos').filter(x=>!x.done&&x.due).map(x=>({d:x.due,tm:x.time||'',v:x.text,s:x.area==='Lavoro'?'Lavoro':'Impegno'})),
   ...list('docs').filter(d=>d.exp).map(d=>({d:d.exp,tm:'',v:'Scade '+d.name,s:d.who||'Documento'}))]
   .filter(x=>x.d>t||(x.d===t&&(!x.tm||untilTxt(x.d,x.tm)!=='Adesso'))).sort((a,b)=>(a.d+(a.tm||'99')).localeCompare(b.d+(b.tm||'99')))[0];
  /* conti del mese */
@@ -756,7 +756,7 @@ function toIphone(x){/* data e ora per il promemoria di iPhone */let d=x.due||to
  if(!o){const now=new Date();if(d===today()&&now.getHours()>=9){now.setHours(now.getHours()+1,0,0,0);if(key(now)!==d){d=key(now)}o=pad(now.getHours())+':00'}}
  return{titolo:x.text,data:d,ora:o||'',lista:x.area==='Lavoro'?'Lavoro':'Casa'}}
 function remBento(){const t=today(),r=[];
- list('todos').filter(x=>!x.done&&x.area!=='Lavoro').forEach(x=>{const[w,l]=x.due?when(x.due):['',''];r.push({s:(x.due||'9999')+(x.time||''),h:`<div class="li rm" data-a="rem-tick" data-id="${esc(x.id)}" role="button" tabindex="0"><span class="ck" aria-hidden="true"></span><span class="t">${esc(x.text)}${x.sent?.rem?' <span class="ip" title="Anche nei Promemoria di iPhone">'+ico('phone')+'</span>':''}</span>${x.due?`<span class="m${x.due<t?' red':''}">${esc(x.due===t&&x.time?x.time:l)}${x.due!==t&&x.time?' · '+esc(x.time):''}</span>`:''}</div>`})});
+ list('todos').filter(x=>!x.done).forEach(x=>{const[w,l]=x.due?when(x.due):['',''];r.push({s:(x.due||'9999')+(x.time||''),h:`<div class="li rm" data-a="rem-tick" data-id="${esc(x.id)}" role="button" tabindex="0"><span class="ck" aria-hidden="true"></span><span class="t">${esc(x.text)}${x.area==='Lavoro'?' <span class="k">· Lavoro</span>':''}${x.sent?.rem?' <span class="ip" title="Anche nei Promemoria di iPhone">'+ico('phone')+'</span>':''}</span>${x.due?`<span class="m${x.due<t?' red':''}">${esc(x.due===t&&x.time?x.time:l)}${x.due!==t&&x.time?' · '+esc(x.time):''}</span>`:''}</div>`})});
  {const n=COLS.reduce((a,c)=>a+list(c).length,0),lb=lastBk();if(n&&Date.now()-lb>7*864e5)r.push({s:'0',h:`<div class="li rm"><button class="ck" data-a="bk-export" type="button" aria-label="Fai il backup"></button><span class="t">Fare il backup</span><span class="m red">${lb?'ultimo '+Math.floor((Date.now()-lb)/864e5)+' giorni fa':'mai fatto'}</span></div>`})}
  r.sort((a,b)=>a.s.localeCompare(b.s));
  const fatti=list('todos').filter(x=>x.done&&x.area!=='Lavoro'&&x.doneAt&&Date.now()-x.doneAt<864e5).length;
