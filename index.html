@@ -406,7 +406,7 @@ V.lavoro={
   const ag=`<section class="pn" style="margin-bottom:16px"><h2>Calendario${AG.at?` <span class="m" style="font-size:13px;font-weight:500">aggiornato ${new Date(AG.at).toLocaleString('it-IT',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span>`:''}</h2>
   ${days.length?days.map(d=>`<div class="aisle">${d===t?'Oggi':esc(fmtDay(d))}</div>${agFor(d).map(agRow).join('')}`).join(''):'<div class="sub">Porta qui gli appuntamenti del calendario dell\'iPhone.</div>'}
   <div class="row" style="margin-top:12px"><button class="btn g s" data-a="ag-run" type="button">1. Leggi il calendario</button><button class="btn g s" data-a="ag-paste" type="button">2. Incolla</button></div></section>`;
-  return ag+todoBody('Lavoro')}
+  return (days.length?ag:'')+todoBody('Lavoro')}
 };
 
 /* ---------- impostazioni ---------- */
@@ -414,9 +414,9 @@ function openSettings(){const n=COLS.reduce((a,c)=>a+list(c).length,0);
  openM(`<h2>Impostazioni</h2>
  <h3>Backup</h3><p class="sub">I dati restano solo su questo iPhone. Salva un backup ogni tanto in File o iCloud Drive.</p>
  <div class="row" style="margin-top:10px"><button class="btn" data-a="bk-export" type="button">Salva backup (${n} elementi)</button><label class="btn g" style="display:inline-flex;align-items:center;margin:0;font-size:16px">Ripristina da file<input id="bk-file" type="file" accept=".json,application/json" hidden></label></div>
- <h3>Promemoria e Calendario</h3><p class="sub">L'app parla con l'iPhone attraverso tre Comandi, da creare una volta nell'app Comandi con questi nomi esatti:</p>
- <ul class="ing" style="columns:1"><li><b>${SC.rem}</b>: crea un promemoria</li><li><b>${SC.cal}</b>: crea un evento nel calendario</li><li><b>${SC.ag}</b>: copia gli appuntamenti dei prossimi 7 giorni</li></ul>
- <p class="hint" style="margin-top:8px">Ognuno riceve dall'app un dizionario con: titolo, quando (aaaa-mm-gg hh:mm), fine, lista, tuttoIlGiorno. ${SC.ag} deve copiare righe nel formato: inizio | fine | titolo | luogo.</p>
+ <h3>Promemoria e Calendario</h3><p class="sub">L'app parla con l'iPhone attraverso due Comandi, creati nell'app Shortcuts con questi nomi esatti:</p>
+ <ul class="ing" style="columns:1"><li><b>${SC.rem}</b>: crea un promemoria</li><li><b>${SC.cal}</b>: crea un evento nel calendario</li></ul>
+ <p class="hint" style="margin-top:8px">Ognuno riceve dall'app un dizionario con: titolo, quando (aaaa-mm-gg hh:mm), fine, lista, tuttoIlGiorno.</p>
  <div class="row" style="margin-top:10px"><button class="btn g s" data-a="sc-test" data-k="rem" type="button">Prova Promemoria</button><button class="btn g s" data-a="sc-test" data-k="cal" type="button">Prova Calendario</button></div>`);
  $('#bk-file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());const data=d.data||d;let k=0;
   for(const c of COLS)if(data[c]&&typeof data[c]==='object'){S[c]=data[c];saveLocal(c);k++}
